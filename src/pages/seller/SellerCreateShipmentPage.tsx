@@ -71,12 +71,15 @@ const SellerCreateShipmentPage = () => {
       const created = await api.shipments.create(newShipmentData);
       
       // Add initial event
+      const trimmedNotes = formData.notes.trim();
       await api.shipments.addEvent({
         shipmentId: created.id,
         status: 'pending',
         actor: user?.id || null,
         actorRole: 'seller',
-        notes: 'تم إنشاء الشحنة وجاري انتظار المندوب'
+        notes: trimmedNotes
+          ? `تم إنشاء الشحنة وجاري انتظار المندوب — ملاحظة المتجر: ${trimmedNotes}`
+          : 'تم إنشاء الشحنة وجاري انتظار المندوب'
       });
 
       // Invalidate queries

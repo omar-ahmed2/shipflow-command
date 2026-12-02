@@ -57,34 +57,46 @@ const CourierShipmentDetailPage: React.FC = () => {
 
   if (!shipment) return <div className="p-8 text-center">{t.noResults}</div>;
 
+  const ACTOR_ROLE_LABELS: Record<string, string> = {
+    admin: 'الشركة / الإدارة',
+    courier: 'المندوب',
+    seller: 'المتجر',
+  };
+
   const handleUpdate = async (statusOverride?: string) => {
+    const trimmedNote = note.trim();
     const finalStatus = statusOverride || newStatus;
-    if (!finalStatus) return;
+    if (!finalStatus && !trimmedNote) return;
     
     setIsUpdating(true);
     try {
-      const updates: any = { status: finalStatus, updatedAt: now() };
-      if (finalStatus === 'delivered') updates.deliveredAt = now();
-      
-      await api.shipments.update(shipment.id, updates);
+      const targetStatus = finalStatus || shipment.status;
+
+      if (finalStatus) {
+        const updates: any = { status: finalStatus, updatedAt: now() };
+        if (finalStatus === 'delivered') updates.deliveredAt = now();
+        await api.shipments.update(shipment.id, updates);
+      }
 
       await api.shipments.addEvent({
         shipmentId: shipment.id,
-        status: finalStatus,
-        notes: note || undefined,
+        status: targetStatus,
+        notes: trimmedNote || undefined,
         actor: user?.id || null,
         actorRole: 'courier'
       });
 
       await api.notifications.create({
         targetRole: 'admin',
-        type: finalStatus === 'delivered' ? 'success' : 'warning',
-        title: t.statusUpdated,
-        message: `${shipment.trackingId} ← ${t[finalStatus as keyof typeof t]}`,
+        type: finalStatus === 'delivered' ? 'success' : finalStatus ? 'warning' : 'info',
+        title: finalStatus ? t.statusUpdated : 'ملاحظة جديدة من المندوب',
+        message: finalStatus
+          ? `${shipment.trackingId} ← ${t[finalStatus as keyof typeof t]}${trimmedNote ? ` (${trimmedNote})` : ''}`
+          : `${shipment.trackingId}: ${trimmedNote}`,
         link: `/shipments/${shipment.id}`,
       });
 
-      toast.success(t.statusUpdated);
+      toast.success(finalStatus ? t.statusUpdated : 'تمت إضافة الملاحظة بنجاح');
       setUpdateOpen(false);
       setDeliveryConfirmOpen(false);
       setNewStatus('');
@@ -171,6 +183,12 @@ const CourierShipmentDetailPage: React.FC = () => {
             <span className="font-medium text-foreground">{shipment.paymentType === 'COD' ? t.cod : t.paid}</span>
             <span className="text-xs">:{t.payment}</span>
           </div>
+          {shipment.notes && (
+            <div className="bg-amber-500/10 border border-amber-500/20 rounded-2xl p-3.5 text-right">
+              <span className="text-amber-600 dark:text-amber-400 text-xs font-bold block mb-1">{t.notes}</span>
+              <p className="text-sm whitespace-pre-wrap">{shipment.notes}</p>
+            </div>
+          )}
           {['assigned', 'out_for_delivery'].includes(shipment.status) && (
             <div className="grid grid-cols-2 gap-2">
               <motion.button whileTap={{ scale: 0.95 }}
@@ -203,8 +221,12 @@ const CourierShipmentDetailPage: React.FC = () => {
               </div>
               <div className="pb-4 flex-1">
                 <StatusBadge status={e.status} />
-                {e.notes && <p className="text-xs text-muted-foreground mt-1">{e.notes}</p>}
-                <p className="text-[10px] text-muted-foreground mt-1 opacity-70 tracking-tight">{formatDateTime(e.timestamp, lang)}</p>
+                {e.notes && <p className="text-xs text-foreground bg-muted/50 rounded-lg px-2.5 py-1.5 mt-1.5 whitespace-pre-wrap">{e.notes}</p>}
+                <div className="flex items-center justify-end gap-2 mt-1 text-[10px] text-muted-foreground opacity-80 tracking-tight">
+                  <span>{formatDateTime(e.timestamp, lang)}</span>
+                  <span>•</span>
+                  <span className="font-medium">{ACTOR_ROLE_LABELS[e.actorRole] || e.actorRole || 'النظام'}</span>
+                </div>
               </div>
             </motion.div>
           ))}
@@ -236,7 +258,7 @@ const CourierShipmentDetailPage: React.FC = () => {
                     handleUpdate();
                   }
                 }} 
-                disabled={!newStatus || isUpdating}
+                disabled={(!newStatus && !note.trim()) || isUpdating}
                 className="w-full py-4 rounded-2xl font-bold text-primary-foreground bg-primary disabled:opacity-50 flex items-center justify-center gap-2">
                 {isUpdating && <Loader2 className="w-4 h-4 animate-spin" />}
                 {t.confirmUpdate}

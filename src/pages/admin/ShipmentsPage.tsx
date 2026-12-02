@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTheme } from '@/context/ThemeContext';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -7,7 +7,7 @@ import { StatusBadge } from '@/components/shared/StatusBadge';
 import { FinanceBadge } from '@/components/shared/FinanceBadge';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
-import { Plus, Search, X, Trash2, Eye, Loader2 } from 'lucide-react';
+import { Plus, Search, X, Trash2, Eye, Loader2, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -18,7 +18,19 @@ import { motion } from 'framer-motion';
 import { pageVariants } from '@/animations/variants';
 
 const STATUSES: string[] = ['pending', 'assigned', 'out_for_delivery', 'delivered', 'returned', 'cancelled'];
-const PAGE_SIZE = 15;
+const PAGE_SIZE_OPTIONS = [15, 25, 50, 100];
+
+const getPageNumbers = (current: number, total: number): (number | 'ellipsis')[] => {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+  const pages: (number | 'ellipsis')[] = [1];
+  const start = Math.max(2, current - 1);
+  const end = Math.min(total - 1, current + 1);
+  if (start > 2) pages.push('ellipsis');
+  for (let i = start; i <= end; i++) pages.push(i);
+  if (end < total - 1) pages.push('ellipsis');
+  pages.push(total);
+  return pages;
+};
 
 const ShipmentsPage: React.FC = () => {
   const { t, lang } = useTheme();
@@ -30,13 +42,15 @@ const ShipmentsPage: React.FC = () => {
   const [courierFilter, setCourierFilter] = useState<string>('all');
   const [sellerFilter, setSellerFilter] = useState<string>('all');
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(15);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [deleteId, setDeleteId] = useState<string | null>(null);
 
   // Queries
   const { data: shipments = [], isLoading: shipLoading } = useQuery<any[]>({
     queryKey: ['shipments'],
-    queryFn: () => api.shipments.getAll()
+    queryFn: () => api.shipments.getAll(),
+    refetchOnMount: 'always',
   });
 
   const { data: couriers = [], isLoading: courierLoading } = useQuery<any[]>({
@@ -65,8 +79,17 @@ const ShipmentsPage: React.FC = () => {
       .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   }, [shipments, search, statusFilter, courierFilter, sellerFilter]);
 
-  const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
-  const paged = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const paged = filtered.slice((safePage - 1) * pageSize, safePage * pageSize);
+
+  useEffect(() => {
+    if (page > totalPages) setPage(totalPages);
+  }, [page, totalPages]);
+
+  const startItem = filtered.length === 0 ? 0 : (safePage - 1) * pageSize + 1;
+  const endItem = Math.min(safePage * pageSize, filtered.length);
+  const pageNumbers = useMemo(() => getPageNumbers(safePage, totalPages), [safePage, totalPages]);
 
   const getCourierName = (id: string | null) => {
     if (!id) return '—';
@@ -250,12 +273,96 @@ const ShipmentsPage: React.FC = () => {
         )}
 
         {/* Pagination */}
-        {totalPages > 1 && (
-          <div className="p-4 flex items-center justify-center gap-2 border-t">
-            {Array.from({ length: totalPages }, (_, i) => (
-              <Button key={i} variant={page === i + 1 ? 'default' : 'ghost'} size="sm" className="w-8 h-8 rounded-lg"
-                onClick={() => setPage(i + 1)}>{i + 1}</Button>
-            ))}
+        {filtered.length > 0 && (
+          <div className="p-4 flex flex-col sm:flex-row items-center justify-between gap-3 border-t bg-muted/10">
+            <div className="flex items-center gap-3 text-xs text-muted-foreground">
+              <span>
+                عرض <span className="font-bold text-foreground font-mono-nums">{startItem}–{endItem}</span> من أصل{' '}
+                <span className="font-bold text-foreground font-mono-nums">{filtered.length}</span> شحنة
+              </span>
+              <Select
+                value={String(pageSize)}
+                onValueChange={(val) => {
+                  setPageSize(Number(val));
+                  setPage(1);
+                }}
+              >
+                <SelectTrigger className="h-8 w-[90px] rounded-lg text-xs">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {PAGE_SIZE_OPTIONS.map((size) => (
+                    <SelectItem key={size} value={String(size)}>
+                      {size} / صفحة
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {totalPages > 1 && (
+              <div className="flex items-center gap-1">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="w-8 h-8 p-0 rounded-lg"
+                  disabled={safePage === 1}
+                  onClick={() => setPage(1)}
+                  title="الصفحة الأولى"
+                >
+                  <ChevronsRight className="w-4 h-4" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="w-8 h-8 p-0 rounded-lg"
+                  disabled={safePage === 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  title="السابق"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </Button>
+
+                {pageNumbers.map((item, idx) =>
+                  item === 'ellipsis' ? (
+                    <span key={`ellipsis-${idx}`} className="px-1.5 text-xs text-muted-foreground select-none">
+                      ...
+                    </span>
+                  ) : (
+                    <Button
+                      key={item}
+                      variant={safePage === item ? 'default' : 'ghost'}
+                      size="sm"
+                      className="min-w-8 h-8 px-2 rounded-lg font-mono-nums text-xs"
+                      onClick={() => setPage(item)}
+                    >
+                      {item}
+                    </Button>
+                  )
+                )}
+
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="w-8 h-8 p-0 rounded-lg"
+                  disabled={safePage === totalPages}
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  title="التالي"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="w-8 h-8 p-0 rounded-lg"
+                  disabled={safePage === totalPages}
+                  onClick={() => setPage(totalPages)}
+                  title="الصفحة الأخيرة"
+                >
+                  <ChevronsLeft className="w-4 h-4" />
+                </Button>
+              </div>
+            )}
           </div>
         )}
       </div>

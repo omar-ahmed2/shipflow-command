@@ -80,12 +80,15 @@ const CreateShipmentPage: React.FC = () => {
       });
 
       // Add timeline event
+      const trimmedNotes = form.notes.trim();
       await api.shipments.addEvent({
         shipmentId: newShipment.id,
         status,
         actor: user?.id || null,
         actorRole: 'admin',
-        notes: 'تم إنشاء الشحنة بنجاح'
+        notes: trimmedNotes
+          ? `تم إنشاء الشحنة بنجاح — ملاحظة الشركة: ${trimmedNotes}`
+          : 'تم إنشاء الشحنة بنجاح'
       });
 
       // Notify courier if assigned

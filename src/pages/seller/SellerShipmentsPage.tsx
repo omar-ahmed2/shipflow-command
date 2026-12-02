@@ -1,16 +1,18 @@
 import React, { useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import type { Shipment } from '@/db/schema';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Search, Filter, Printer, X, Package, Loader2, Info, CheckCircle } from 'lucide-react';
+import { Textarea } from '@/components/ui/textarea';
+import { Search, Filter, Printer, X, Package, Loader2, Info, CheckCircle, Eye, MessageSquarePlus } from 'lucide-react';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { FinanceBadge } from '@/components/shared/FinanceBadge';
-import { formatCurrency, formatDate } from '@/utils/formatters';
+import { formatCurrency, formatDate, formatDateTime } from '@/utils/formatters';
+import { toast } from 'sonner';
 
 const STATUS_LABELS: Record<string, { label: string; cls: string }> = {
   pending: { label: 'قيد الانتظار', cls: 'bg-amber-500/10 text-amber-500 border-amber-500/20' },
@@ -21,13 +23,58 @@ const STATUS_LABELS: Record<string, { label: string; cls: string }> = {
   cancelled: { label: 'مُلغاة', cls: 'bg-muted text-muted-foreground border-border' },
 };
 
+const ACTOR_ROLE_LABELS: Record<string, string> = {
+  admin: 'الشركة / الإدارة',
+  courier: 'المندوب',
+  seller: 'المتجر',
+};
+
 const SellerShipmentsPage = () => {
-  const { sellerProfile } = useAuth();
+  const { user, sellerProfile } = useAuth();
   const { t, lang } = useTheme();
+  const queryClient = useQueryClient();
   
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [printShipment, setPrintShipment] = useState<Shipment | null>(null);
+  const [detailShipment, setDetailShipment] = useState<Shipment | null>(null);
+  const [newNote, setNewNote] = useState('');
+  const [isAddingNote, setIsAddingNote] = useState(false);
+
+  const { data: detailEvents = [], isLoading: eventsLoading } = useQuery({
+    queryKey: ['seller_shipment_events', detailShipment?.id],
+    queryFn: () => detailShipment?.id ? api.shipments.getEvents(detailShipment.id) : Promise.resolve([]),
+    enabled: !!detailShipment?.id
+  });
+
+  const handleAddSellerNote = async () => {
+    const trimmed = newNote.trim();
+    if (!detailShipment || !trimmed) return;
+    setIsAddingNote(true);
+    try {
+      await api.shipments.addEvent({
+        shipmentId: detailShipment.id,
+        status: detailShipment.status,
+        actor: user?.id || null,
+        actorRole: 'seller',
+        notes: trimmed,
+      });
+      await api.notifications.create({
+        targetRole: 'admin',
+        type: 'info',
+        title: `ملاحظة جديدة من المتجر (#${detailShipment.trackingId})`,
+        message: trimmed,
+        link: `/shipments/${detailShipment.id}`,
+      });
+      toast.success('تمت إضافة الملاحظة بنجاح');
+      setNewNote('');
+      queryClient.invalidateQueries({ queryKey: ['seller_shipment_events', detailShipment.id] });
+    } catch (err: any) {
+      toast.error(err.message || 'حدث خطأ أثناء إضافة الملاحظة');
+    } finally {
+      setIsAddingNote(false);
+    }
+  };
 
   const { data: shipments = [], isLoading } = useQuery({
     queryKey: ['seller_shipments', sellerProfile?.id],
@@ -156,15 +203,29 @@ const SellerShipmentsPage = () => {
                           {formatDate(shipment.createdAt, lang)}
                         </td>
                         <td className="p-5 text-left">
-                          <Button
-                            variant="secondary"
-                            size="sm"
-                            className="rounded-xl gap-2 font-bold h-9 px-4 hover:shadow-lg transition-all"
-                            onClick={() => setPrintShipment(shipment)}
-                          >
-                            <Printer className="w-3.5 h-3.5" />
-                            بوليصة
-                          </Button>
+                          <div className="flex items-center justify-end gap-2">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="rounded-xl gap-1.5 font-bold h-9 px-3"
+                              onClick={() => {
+                                setNewNote('');
+                                setDetailShipment(shipment);
+                              }}
+                            >
+                              <Eye className="w-3.5 h-3.5" />
+                              التفاصيل
+                            </Button>
+                            <Button
+                              variant="secondary"
+                              size="sm"
+                              className="rounded-xl gap-2 font-bold h-9 px-4 hover:shadow-lg transition-all"
+                              onClick={() => setPrintShipment(shipment)}
+                            >
+                              <Printer className="w-3.5 h-3.5" />
+                              بوليصة
+                            </Button>
+                          </div>
                         </td>
                       </tr>
                     );
@@ -175,6 +236,94 @@ const SellerShipmentsPage = () => {
           </div>
         </CardContent>
       </Card>
+
+      {/* Shipment Details & Notes Dialog */}
+      {detailShipment && (
+        <Dialog open={!!detailShipment} onOpenChange={(open) => !open && setDetailShipment(null)}>
+          <DialogContent className="max-w-lg max-h-[85vh] overflow-y-auto rounded-[28px] p-6" dir="rtl">
+            <div className="flex items-center justify-between border-b pb-4">
+              <div>
+                <h2 className="font-black text-base">تفاصيل الشحنة والملاحظات</h2>
+                <p className="text-xs font-mono-nums text-primary font-bold mt-0.5">{detailShipment.trackingId}</p>
+              </div>
+              <span className={`px-3 py-1 rounded-full text-[11px] font-black border ${STATUS_LABELS[detailShipment.status]?.cls || 'bg-muted text-muted-foreground'}`}>
+                {STATUS_LABELS[detailShipment.status]?.label || detailShipment.status}
+              </span>
+            </div>
+
+            <div className="space-y-4 mt-2">
+              <div className="bg-muted/30 rounded-2xl p-4 space-y-1.5 text-sm">
+                <p className="font-bold">{detailShipment.customerName}</p>
+                <p className="text-xs font-mono-nums text-muted-foreground">{detailShipment.customerPhone}</p>
+                <p className="text-xs text-muted-foreground">{detailShipment.address} — {detailShipment.city}، {detailShipment.governorate}</p>
+              </div>
+
+              {detailShipment.notes && (
+                <div className="bg-amber-500/10 border border-amber-500/20 rounded-2xl p-3.5">
+                  <span className="text-amber-600 dark:text-amber-400 text-xs font-bold block mb-1">ملاحظات الشحنة</span>
+                  <p className="text-sm whitespace-pre-wrap">{detailShipment.notes}</p>
+                </div>
+              )}
+
+              <div className="space-y-2">
+                <label className="text-xs font-bold block">إضافة ملاحظة جديدة</label>
+                <Textarea
+                  value={newNote}
+                  onChange={e => setNewNote(e.target.value)}
+                  placeholder="اكتب ملاحظة للشركة أو المندوب..."
+                  className="rounded-xl min-h-[80px]"
+                />
+                <Button
+                  onClick={handleAddSellerNote}
+                  disabled={!newNote.trim() || isAddingNote}
+                  size="sm"
+                  className="rounded-xl gap-2 font-bold"
+                >
+                  {isAddingNote ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <MessageSquarePlus className="w-3.5 h-3.5" />}
+                  إرسال الملاحظة
+                </Button>
+              </div>
+
+              <div className="border-t pt-4">
+                <h3 className="font-bold text-sm mb-3">سجل التحديثات والملاحظات</h3>
+                {eventsLoading ? (
+                  <div className="flex justify-center p-4">
+                    <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
+                  </div>
+                ) : detailEvents.length === 0 ? (
+                  <p className="text-xs text-muted-foreground">لا توجد تحديثات أو ملاحظات بعد</p>
+                ) : (
+                  <div className="space-y-3">
+                    {detailEvents.map((ev: any, i: number) => (
+                      <div key={ev.id} className="flex gap-3">
+                        <div className="flex flex-col items-center">
+                          <div className={`w-2.5 h-2.5 rounded-full mt-1.5 ${i === 0 ? 'bg-primary' : 'bg-muted-foreground/30'}`} />
+                          {i < detailEvents.length - 1 && <div className="w-px flex-1 bg-border mt-1" />}
+                        </div>
+                        <div className="pb-3 flex-1">
+                          <span className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${STATUS_LABELS[ev.status]?.cls || 'bg-muted text-muted-foreground'}`}>
+                            {STATUS_LABELS[ev.status]?.label || ev.status}
+                          </span>
+                          {ev.notes && (
+                            <p className="text-xs text-foreground bg-muted/50 rounded-lg px-2.5 py-1.5 mt-1.5 whitespace-pre-wrap">
+                              {ev.notes}
+                            </p>
+                          )}
+                          <div className="flex items-center gap-2 mt-1 text-[10px] text-muted-foreground">
+                            <span className="font-medium">{ACTOR_ROLE_LABELS[ev.actorRole] || ev.actorRole || 'النظام'}</span>
+                            <span>•</span>
+                            <span>{formatDateTime(ev.timestamp, lang)}</span>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
 
       {/* Print Dialog */}
       {printShipment && (

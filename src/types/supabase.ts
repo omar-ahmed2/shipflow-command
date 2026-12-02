@@ -435,6 +435,32 @@ export type Database = {
         }
         Returns: Json
       }
+      get_dashboard_stats: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      get_courier_dashboard: {
+        Args: {
+          p_courier_id: string
+        }
+        Returns: Json
+      }
+      get_seller_dashboard: {
+        Args: {
+          p_seller_id: string
+        }
+        Returns: Json
+      }
+      bulk_update_shipments: {
+        Args: {
+          p_shipment_ids: string[]
+          p_status: string
+          p_actor: string
+          p_actor_role: string
+          p_note?: string | null
+        }
+        Returns: Json
+      }
     }
     Enums: {
       courier_status: "active" | "offline" | "on_delivery"

@@ -79,20 +79,30 @@ const ShipmentDetailsPage: React.FC = () => {
     pending: 'قيد الانتظار',
   };
 
+  const ACTOR_ROLE_LABELS: Record<string, string> = {
+    admin: 'الشركة / الإدارة',
+    courier: 'المندوب',
+    seller: 'المتجر',
+  };
+
   const handleUpdateStatus = async () => {
-    if (!newStatus) return;
+    const trimmedNote = note.trim();
+    if (!newStatus && !trimmedNote) return;
     setIsUpdating(true);
     
     try {
-      const updates: Record<string, any> = { status: newStatus, updatedAt: now() };
-      if (newStatus === 'delivered') updates.deliveredAt = now();
-      
-      await api.shipments.update(shipment.id, updates);
+      const targetStatus = (newStatus || shipment.status) as ShipmentStatus;
+
+      if (newStatus) {
+        const updates: Record<string, any> = { status: newStatus, updatedAt: now() };
+        if (newStatus === 'delivered') updates.deliveredAt = now();
+        await api.shipments.update(shipment.id, updates);
+      }
 
       await api.shipments.addEvent({
         shipmentId: shipment.id, 
-        status: newStatus as ShipmentStatus,
-        notes: note || undefined, 
+        status: targetStatus,
+        notes: trimmedNote || undefined, 
         actor: user?.id || null, 
         actorRole: 'admin'
       });
@@ -103,18 +113,20 @@ const ShipmentDetailsPage: React.FC = () => {
           targetRole: 'seller',
           targetUserId: seller.userId,
           type: newStatus === 'delivered' ? 'success' : newStatus === 'returned' ? 'warning' : 'info',
-          title: `تحديث شحنة #${shipment.trackingId}`,
-          message: `شحنتك إلى ${shipment.customerName} — ${STATUS_LABELS_AR[newStatus] || newStatus}`
+          title: newStatus ? `تحديث شحنة #${shipment.trackingId}` : `ملاحظة جديدة على شحنة #${shipment.trackingId}`,
+          message: newStatus
+            ? `شحنتك إلى ${shipment.customerName} — ${STATUS_LABELS_AR[newStatus] || newStatus}${trimmedNote ? ` (${trimmedNote})` : ''}`
+            : trimmedNote
         });
       }
 
-      toast.success(t.statusUpdated);
+      toast.success(newStatus ? t.statusUpdated : 'تمت إضافة الملاحظة بنجاح');
       setNewStatus('');
       setNote('');
       queryClient.invalidateQueries({ queryKey: ['shipment', id] });
       queryClient.invalidateQueries({ queryKey: ['shipment-events', id] });
     } catch (err) {
-      toast.error('حدث خطأ أثناء تحديث الحالة');
+      toast.error('حدث خطأ أثناء التحديث');
     } finally {
       setIsUpdating(false);
     }
@@ -311,6 +323,12 @@ const ShipmentDetailsPage: React.FC = () => {
               <div><span className="text-muted-foreground">{t.payment}</span><p>{shipment.paymentType === 'COD' ? t.cod : t.paid}</p></div>
               <div><span className="text-muted-foreground">{t.status}</span><div className="mt-1 flex flex-wrap gap-2"><StatusBadge status={shipment.status} /><FinanceBadge shipment={shipment} /></div></div>
               <div><span className="text-muted-foreground">{t.courier}</span><p>{courierName}</p></div>
+              {shipment.notes && (
+                <div className="col-span-2 bg-amber-500/10 border border-amber-500/20 rounded-xl p-3 mt-1">
+                  <span className="text-amber-600 dark:text-amber-400 text-xs font-bold block mb-1">{t.notes}</span>
+                  <p className="text-sm whitespace-pre-wrap">{shipment.notes}</p>
+                </div>
+              )}
             </div>
           </div>
 
@@ -403,7 +421,7 @@ const ShipmentDetailsPage: React.FC = () => {
                 <Textarea value={note} onChange={e => setNote(e.target.value)} className="rounded-xl" />
               </div>
               <motion.div whileTap={{ scale: 0.97 }}>
-                <Button onClick={handleUpdateStatus} disabled={!newStatus || isUpdating} className="rounded-xl">
+                <Button onClick={handleUpdateStatus} disabled={(!newStatus && !note.trim()) || isUpdating} className="rounded-xl">
                   {isUpdating ? <Loader2 className="w-4 h-4 animate-spin" /> : t.saveUpdate}
                 </Button>
               </motion.div>
@@ -434,9 +452,9 @@ const ShipmentDetailsPage: React.FC = () => {
                     </div>
                     <div className="pb-4">
                       <StatusBadge status={event.status as any} />
-                      {event.notes && <p className="text-xs text-muted-foreground mt-1">{event.notes}</p>}
+                      {event.notes && <p className="text-xs text-foreground bg-muted/50 rounded-lg px-2.5 py-1.5 mt-1.5 whitespace-pre-wrap">{event.notes}</p>}
                       <div className="flex items-center gap-2 mt-1 text-[10px] text-muted-foreground">
-                        <span>{event.actor}</span>
+                        <span className="font-medium">{ACTOR_ROLE_LABELS[event.actorRole] || event.actorRole || 'النظام'}</span>
                         <span>•</span>
                         <span>{formatDateTime(event.timestamp, lang)}</span>
                       </div>
