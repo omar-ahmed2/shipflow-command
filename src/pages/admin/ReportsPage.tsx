@@ -64,15 +64,20 @@ const ChartTooltip = ({ active, payload, label }: any) => {
 
 
 /** One line of the company summary: the number, then exactly what it is. */
-const MoneyRow: React.FC<{ label: string; note?: string; value: string; strong?: boolean; sub?: boolean }> = ({ label, note, value, strong, sub }) => (
-  <div className={`flex items-start justify-between gap-4 py-2 ${sub ? 'ps-4 border-s border-border/50' : ''}`}>
-    <div className="min-w-0">
-      <p className={`text-sm ${strong ? 'font-bold text-foreground' : 'font-medium text-foreground/90'}`}>{label}</p>
-      {note && <p className="text-xs text-muted-foreground mt-0.5">{note}</p>}
+const MoneyRow: React.FC<{ label: string; note?: string; value: string | number; negLabel?: string; strong?: boolean; sub?: boolean }> = ({ label, note, value, negLabel, strong, sub }) => {
+  const isNum = typeof value === 'number';
+  const neg = isNum && (value as number) < 0;
+  const shown = isNum ? formatCurrency(Math.abs(value as number)) : value;
+  return (
+    <div className={`flex items-start justify-between gap-4 py-2 ${sub ? 'ps-4 border-s border-border/50' : ''}`}>
+      <div className="min-w-0">
+        <p className={`text-sm ${strong ? 'font-bold text-foreground' : 'font-medium text-foreground/90'}`}>{neg && negLabel ? negLabel : label}</p>
+        {note && <p className="text-xs text-muted-foreground mt-0.5">{note}</p>}
+      </div>
+      <p className={`shrink-0 font-mono-nums ${strong ? 'text-lg font-black' : 'text-sm font-bold'}`} dir="ltr">{shown}</p>
     </div>
-    <p className={`shrink-0 font-mono-nums ${strong ? 'text-lg font-black' : 'text-sm font-bold'}`} dir="ltr">{value}</p>
-  </div>
-);
+  );
+};
 
 const SummaryBlock: React.FC<{ title: string; icon: any; children: React.ReactNode }> = ({ title, icon: Icon, children }) => (
   <div className="admin-card p-5">
@@ -237,16 +242,16 @@ const ReportsPage: React.FC = () => {
                 {(finance?.openingAdjustments ?? 0) > 0 && (
                   <MoneyRow label={money.openingAdjustment.label} note={money.openingAdjustment.note} value={formatCurrency(finance?.openingAdjustments ?? 0)} sub />
                 )}
-                <MoneyRow label={money.netProfit.label} note={money.netProfit.note} value={formatCurrency(finance?.netProfit ?? 0)} strong />
-                <MoneyRow label="يعني كام في إيدك" note="نفس الرقم، بعد ما اتخصم منه حصص المناديب والمصروفات اللي كتبتها" value={formatCurrency(finance?.cashInHand ?? 0)} />
-                <MoneyRow label={money.custodyOutstanding.label} note={money.custodyOutstanding.note} value={formatCurrency(finance?.custodyOutstanding ?? 0)} />
+                <MoneyRow label={money.netProfit.label} negLabel="عليك" note={money.netProfit.note} value={finance?.netProfit ?? 0} strong />
+                <MoneyRow label="يعني كام في إيدك" negLabel="يعني كام عليك" note="نفس الرقم، بعد ما اتخصم منه حصص المناديب والمصروفات اللي كتبتها" value={finance?.cashInHand ?? 0} />
+                <MoneyRow label={money.custodyOutstanding.label} negLabel="المناديب عليهم" note={money.custodyOutstanding.note} value={finance?.custodyOutstanding ?? 0} />
               </SummaryBlock>
 
               <SummaryBlock title="المتاجر" icon={Store}>
                 <MoneyRow label={money.merchantCount.label} note={money.merchantCount.note} value={String(finance?.merchantCount ?? 0)} />
                 <MoneyRow label={money.merchantEarnings.label} note={money.merchantEarnings.note} value={formatCurrency(finance?.merchantEarnings ?? 0)} strong />
                 <MoneyRow label={money.merchantPaid.label} note={money.merchantPaid.note} value={formatCurrency(finance?.merchantPaid ?? 0)} />
-                <MoneyRow label={money.merchantPayable.label} note={money.merchantPayable.note} value={formatCurrency(finance?.merchantPayable ?? 0)} strong />
+                <MoneyRow label={money.merchantPayable.label} negLabel="المتاجر عليهم" note={money.merchantPayable.note} value={finance?.merchantPayable ?? 0} strong />
               </SummaryBlock>
             </div>
           </div>

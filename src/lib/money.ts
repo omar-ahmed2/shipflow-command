@@ -33,6 +33,15 @@ export type FinanceSummary = {
 
 export const SINCE_START = 'من أول ما بدأت';
 
+/**
+ * مفيش رقم فلوس بيتطبع بإشارة سالب. لو الرقم سالب بنقوله بالكلام:
+ * «المتاجر عليهم 155» بدل 155-، و«عليك» بدل سالب في فلوسك.
+ */
+export function moneyLabel(value: number, positive: string, negative: string) {
+  const v = Number(value) || 0;
+  return { label: v < 0 ? negative : positive, amount: Math.abs(v), isNegative: v < 0 };
+}
+
 export const money = {
   // ---- اللي دخل
   feesEarned: {

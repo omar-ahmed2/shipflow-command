@@ -101,17 +101,17 @@ const DashboardPage: React.FC = () => {
   const kpis = {
     // فلوسه أول كارت، والوصف بيقول السلسلة بالكلام من غير أي إشارة سالب
     money: [
-      { icon: Wallet, label: money.cashInHand.label, value: f?.cashInHand ?? 0, color: '#059669', isAmount: true,
+      { icon: Wallet, label: money.cashInHand.label, negLabel: 'عليك', value: f?.cashInHand ?? 0, color: '#059669', isAmount: true,
         description: 'فلوس الشحن ناقص حصص المناديب ناقص مصروفاتك ناقص التصفير' },
       { icon: Landmark, label: money.feesEarned.label, value: f?.feesEarned ?? 0, color: '#10B981', isAmount: true,
         description: money.feesEarned.note },
-      { icon: TrendingUp, label: daily.profitThisMonth.label, value: day?.profitThisMonth ?? 0, color: '#8B5CF6', isAmount: true,
+      { icon: TrendingUp, label: daily.profitThisMonth.label, negLabel: 'عليك الشهر ده', value: day?.profitThisMonth ?? 0, color: '#8B5CF6', isAmount: true,
         description: daily.profitThisMonth.note },
     ],
     liabilities: [
-      { icon: CircleDollarSign, label: daily.merchantPayable.label, value: f?.merchantPayable ?? 0, color: '#F87171', isAmount: true,
+      { icon: CircleDollarSign, label: daily.merchantPayable.label, negLabel: 'المتاجر عليهم', value: f?.merchantPayable ?? 0, color: '#F87171', isAmount: true,
         description: daily.merchantPayable.note },
-      { icon: Wallet, label: daily.custodyOutstanding.label, value: f?.custodyOutstanding ?? 0, color: '#A78BFA', isAmount: true,
+      { icon: Wallet, label: daily.custodyOutstanding.label, negLabel: 'المناديب عليهم', value: f?.custodyOutstanding ?? 0, color: '#A78BFA', isAmount: true,
         description: daily.custodyOutstanding.note },
     ],
     today: [
@@ -169,12 +169,14 @@ const DashboardPage: React.FC = () => {
       </div>
       <p className="text-2xl font-bold font-mono-nums text-start">
         {kpi.isAmount ? (
-          <><CountUp end={kpi.value as number} duration={1.5} separator="," /> <span className="text-sm">{t.egp}</span></>
+          <><CountUp end={Math.abs(kpi.value as number)} duration={1.5} separator="," /> <span className="text-sm">{t.egp}</span></>
         ) : (
-          <CountUp end={kpi.value as number} duration={1} />
+          <CountUp end={Math.abs(kpi.value as number)} duration={1} />
         )}
       </p>
-      <p className="text-xs text-muted-foreground mt-1 text-start">{kpi.label}</p>
+      <p className="text-xs text-muted-foreground mt-1 text-start">
+        {(kpi.value as number) < 0 && kpi.negLabel ? kpi.negLabel : kpi.label}
+      </p>
       {kpi.description && <p className="text-xs text-muted-foreground/70 mt-auto pt-2">{kpi.description}</p>}
       <div className="absolute bottom-0 start-0 end-0 h-px"
         style={{ background: `linear-gradient(90deg, ${kpi.color}50, transparent)` }} />

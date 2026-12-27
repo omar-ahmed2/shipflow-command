@@ -90,8 +90,10 @@ const ExpensesPage: React.FC = () => {
           </div>
         </div>
         <div className="flex items-center justify-between mt-3 pt-3 border-t border-border/50">
-          <p className="text-xs font-bold text-muted-foreground">{money.cashInHand.label} دلوقتي</p>
-          <p className="text-sm font-black font-mono-nums" dir="ltr">{formatCurrency(finance?.cashInHand ?? 0)}</p>
+          <p className="text-xs font-bold text-muted-foreground">
+            {(finance?.cashInHand ?? 0) < 0 ? 'عليك دلوقتي' : `${money.cashInHand.label} دلوقتي`}
+          </p>
+          <p className="text-sm font-black font-mono-nums" dir="ltr">{formatCurrency(Math.abs(finance?.cashInHand ?? 0))}</p>
         </div>
       </div>
 
