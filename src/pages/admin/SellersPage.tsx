@@ -154,7 +154,7 @@ const SellersPage: React.FC = () => {
                 {(due !== 0 || stats.pendingAmount !== 0) && (
                     <div className="bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900 rounded-lg p-3 mb-3 space-y-1">
                       <div className="flex justify-between items-center text-xs text-muted-foreground">
-                        <span>{(dues[s.id]?.earned ?? 0) < 0 ? 'عليه على شحناته:' : 'اللي ليه على شحناته:'}</span>
+                        <span>{(dues[s.id]?.earned ?? 0) < 0 ? 'عليه من شحناته:' : 'ليه من شحناته:'}</span>
                         <span className="font-mono-nums">{formatCurrency(Math.abs(dues[s.id]?.earned ?? stats.deliveredValue))} ج</span>
                       </div>
                       <div className="flex justify-between items-center text-xs text-muted-foreground">
@@ -163,7 +163,7 @@ const SellersPage: React.FC = () => {
                       </div>
                       <div className="flex justify-between items-center text-sm font-bold pt-1 border-t border-emerald-200/50">
                         <span className={due > 0 ? 'text-emerald-600' : 'text-rose-500'}>
-                          {due > 0 ? 'لسه ليه بعد اللي اتدفع:' : due < 0 ? 'عليه:' : 'متسدد بالكامل:'}
+                          {due > 0 ? 'الباقي ليه بعد اللي اتدفع:' : due < 0 ? 'الباقي عليه:' : 'متسدد بالكامل:'}
                         </span>
                         <span className={`font-mono-nums ${due > 0 ? 'text-emerald-600' : 'text-rose-500'}`}>{formatCurrency(Math.abs(due))} ج</span>
                       </div>
@@ -177,7 +177,7 @@ const SellersPage: React.FC = () => {
                   </div>
                   <div className="p-2 bg-muted/50 rounded-lg">
                     <p className="text-sm font-bold font-mono-nums text-orange-500">{formatCurrency(stats.goodsInTransitValue)}</p>
-                    <p className="text-xs text-muted-foreground">بالطريق</p>
+                    <p className="text-xs text-muted-foreground">قيمة اللي في الطريق</p>
                   </div>
                   <div className="p-2 bg-muted/50 rounded-lg">
                     <p className="text-sm font-bold font-mono-nums text-success">{stats.deliveredCount}</p>
@@ -195,7 +195,7 @@ const SellersPage: React.FC = () => {
               <th className="p-3 text-start font-medium">{t.sellerName || 'اسم المتجر'}</th>
               <th className="p-3 text-start font-medium">{t.phone}</th>
               <th className="p-3 text-start font-medium">الشحنات</th>
-              <th className="p-3 text-start font-medium">المستحقات للتاجر</th>
+              <th className="p-3 text-start font-medium">فلوس شحناته اللي اتسلمت</th>
               <th className="p-3"></th>
             </tr></thead>
             <tbody>{filtered.map(s => {

@@ -263,7 +263,7 @@ const ShipmentDetailsPage: React.FC = () => {
           {/* Financials & Courier */}
           <div className="flex gap-2 mt-2">
             <div className="border-[3px] border-black flex-[2] flex flex-col items-center justify-center py-4 relative">
-              <span className="absolute top-0 right-0 bg-black text-white text-xs px-2 py-0.5 font-bold">المبلغ المطلوب (COD)</span>
+              <span className="absolute top-0 right-0 bg-black text-white text-xs px-2 py-0.5 font-bold">المبلغ المطلوب عند الاستلام</span>
               {shipment.paymentType === 'COD' ? (
                 <p className="text-3xl font-black tracking-tight mt-2">{formatCurrency(shipment.price + (shipment.shippingFee || 0))} <span className="text-sm font-bold">EGP</span></p>
               ) : (
@@ -321,7 +321,8 @@ const ShipmentDetailsPage: React.FC = () => {
                 <div className="bg-primary/5 p-2 rounded-lg"><span className="text-primary text-xs font-bold block mb-1">إجمالي السعر</span><p className="font-mono-nums font-bold text-sm text-primary">{formatCurrency(shipment.price + (shipment.shippingFee || 0))} {t.egp}</p></div>
               </div>
               <div><span className="text-muted-foreground">{t.payment}</span><p>{shipment.paymentType === 'COD' ? t.cod : t.paid}</p></div>
-              <div><span className="text-muted-foreground">{t.status}</span><div className="mt-1 flex flex-wrap gap-2"><StatusBadge status={shipment.status} /><FinanceBadge shipment={shipment} /></div></div>
+              <div><span className="text-muted-foreground">{t.status}</span><div className="mt-1 flex flex-wrap gap-2"><StatusBadge status={shipment.status} /></div></div>
+              <div><span className="text-muted-foreground">الفلوس</span><div className="mt-1 flex flex-wrap gap-2"><FinanceBadge shipment={shipment} /></div></div>
               <div><span className="text-muted-foreground">{t.courier}</span><p>{courierName}</p></div>
               {shipment.notes && (
                 <div className="col-span-2 bg-amber-500/10 border border-amber-500/20 rounded-xl p-3 mt-1">

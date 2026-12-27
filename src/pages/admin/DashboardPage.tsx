@@ -102,17 +102,17 @@ const DashboardPage: React.FC = () => {
     // فلوسه أول كارت، والوصف بيقول السلسلة بالكلام من غير أي إشارة سالب
     money: [
       { icon: Wallet, label: money.cashInHand.label, negLabel: 'عليك', value: f?.cashInHand ?? 0, color: '#059669', isAmount: true,
-        description: 'فلوس الشحن ناقص حصص المناديب ناقص مصروفاتك ناقص التصفير' },
+        description: 'فلوس الشحن ناقص حصص المناديب ناقص مصروفاتك ناقص التصفير', descriptionNeg: money.cashInHand.noteNeg },
       { icon: Landmark, label: money.feesEarned.label, value: f?.feesEarned ?? 0, color: '#10B981', isAmount: true,
         description: money.feesEarned.note },
       { icon: TrendingUp, label: daily.profitThisMonth.label, negLabel: 'عليك الشهر ده', value: day?.profitThisMonth ?? 0, color: '#8B5CF6', isAmount: true,
-        description: daily.profitThisMonth.note },
+        description: daily.profitThisMonth.note, descriptionNeg: daily.profitThisMonth.noteNeg },
     ],
     liabilities: [
       { icon: CircleDollarSign, label: daily.merchantPayable.label, negLabel: 'المتاجر عليهم', value: f?.merchantPayable ?? 0, color: '#F87171', isAmount: true,
-        description: daily.merchantPayable.note },
+        description: daily.merchantPayable.note, descriptionNeg: daily.merchantPayable.noteNeg },
       { icon: Wallet, label: daily.custodyOutstanding.label, negLabel: 'المناديب عليهم', value: f?.custodyOutstanding ?? 0, color: '#A78BFA', isAmount: true,
-        description: daily.custodyOutstanding.note },
+        description: daily.custodyOutstanding.note, descriptionNeg: daily.custodyOutstanding.noteNeg },
     ],
     today: [
       { icon: Package, label: daily.shipmentsToday.label, value: day?.shipmentsToday ?? 0, color: '#4F8EF7', isAmount: false, description: daily.shipmentsToday.note },
@@ -177,7 +177,11 @@ const DashboardPage: React.FC = () => {
       <p className="text-xs text-muted-foreground mt-1 text-start">
         {(kpi.value as number) < 0 && kpi.negLabel ? kpi.negLabel : kpi.label}
       </p>
-      {kpi.description && <p className="text-xs text-muted-foreground/70 mt-auto pt-2">{kpi.description}</p>}
+      {(() => {
+        const neg = (kpi.value as number) < 0;
+        const text = neg && kpi.descriptionNeg ? kpi.descriptionNeg : kpi.description;
+        return text ? <p className="text-xs text-muted-foreground/70 mt-auto pt-2">{text}</p> : null;
+      })()}
       <div className="absolute bottom-0 start-0 end-0 h-px"
         style={{ background: `linear-gradient(90deg, ${kpi.color}50, transparent)` }} />
     </motion.div>

@@ -42,6 +42,8 @@ const SettlementsPage: React.FC = () => {
     const { data: shipments = [], isLoading: shipmentsLoading } = useQuery<any[]>({ queryKey: ['shipments'], queryFn: () => api.shipments.getAll() });
     // اللي لسه مع المناديب، من الداتابيز بنفس تعريف التسوية
     const { data: custodyRows = [] } = useQuery<any[]>({ queryKey: ['custody-pending'], queryFn: () => api.finance.custodyPending() });
+    // نفس رقم «الباقي ليه/عليه» اللي في شاشة المتاجر
+    const { data: dues = {} } = useQuery<Record<string, { earned: number; paid: number; due: number }>>({ queryKey: ['merchant-due'], queryFn: () => api.sellers.dues() });
 
     // Courier Stats Calculation
     const courierData = useMemo(() => {
@@ -223,11 +225,11 @@ const SettlementsPage: React.FC = () => {
                                         
                                         <div className="grid grid-cols-2 gap-3">
                                             <div className="text-center p-2 rounded-lg bg-muted/30">
-                                                <p className="text-xs text-muted-foreground mb-1">نقد مع المندوب في شحنات بالطريق</p>
+                                                <p className="text-xs text-muted-foreground mb-1">كاش شحنات لسه في الطريق معاه</p>
                                                 <p className="font-bold font-mono-nums text-sm">{formatCurrency(c.transitAmount)}</p>
                                             </div>
                                             <div className="text-center p-2 rounded-lg bg-muted/30">
-                                                <p className="text-xs text-muted-foreground mb-1">إجمالي النقد مع المندوب</p>
+                                                <p className="text-xs text-muted-foreground mb-1">المجموع معاه (الاتنين اللي فوق)</p>
                                                 <p className="font-bold font-mono-nums text-sm">{formatCurrency(c.totalCustody)}</p>
                                             </div>
                                         </div>
@@ -269,7 +271,7 @@ const SettlementsPage: React.FC = () => {
                                             <div className="flex items-center gap-2">
                                                 <Receipt className={`w-4 h-4 ${s.pendingAmount >= 0 ? 'text-emerald-600' : 'text-destructive'}`} />
                                                 <span className={`text-xs font-bold uppercase ${s.pendingAmount >= 0 ? 'text-emerald-600' : 'text-destructive'}`}>
-                                                    {s.pendingAmount >= 0 ? 'أرباح معلقة' : 'مستحقات على التاجر'}
+                                                    {s.pendingAmount >= 0 ? 'فلوس شحنات لسه ما اتسوّتش' : 'عليه من شحنات لسه ما اتسوّتش'}
                                                 </span>
                                             </div>
                                             <span className={`text-xl font-black font-mono-nums ${s.pendingAmount >= 0 ? 'text-emerald-600' : 'text-destructive'}`}>
@@ -277,8 +279,15 @@ const SettlementsPage: React.FC = () => {
                                             </span>
                                         </div>
                                         
+                                        <div className="flex justify-between items-center text-xs px-1">
+                                            <span className={(() => { const d = dues[s.id]?.due ?? 0; return d > 0 ? 'text-emerald-600' : d < 0 ? 'text-rose-500' : 'text-muted-foreground'; })()}>
+                                                {(() => { const d = dues[s.id]?.due ?? 0; return d > 0 ? 'الباقي ليه بعد اللي اتدفع' : d < 0 ? 'الباقي عليه بعد اللي اتدفع' : 'متسدد بالكامل'; })()}
+                                            </span>
+                                            <span className="font-mono-nums font-bold">{formatCurrency(Math.abs(dues[s.id]?.due ?? 0))} ج</span>
+                                        </div>
+
                                         <div className="text-center p-2 rounded-lg bg-muted/30">
-                                            <p className="text-xs text-muted-foreground mb-1">مبيعات قيد التنفيذ بالطريق</p>
+                                            <p className="text-xs text-muted-foreground mb-1">قيمة شحنات لسه في الطريق</p>
                                             <p className="font-bold font-mono-nums text-sm">{formatCurrency(s.transitValue)} ج.م</p>
                                         </div>
 
@@ -289,7 +298,7 @@ const SettlementsPage: React.FC = () => {
                                             className={`w-full rounded-xl gap-2 font-bold ${s.pendingAmount >= 0 ? 'bg-emerald-600 text-white hover:bg-emerald-700' : ''}`}
                                         >
                                             {isSettling === s.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle className="w-4 h-4" />}
-                                            {s.pendingAmount >= 0 ? 'تسوية الأرباح للتاجر' : 'تحصيل المديونية من التاجر'}
+                                            {s.pendingAmount >= 0 ? 'تسوية الأرباح للتاجر' : 'تحصيل اللي عليه'}
                                         </Button>
                                     </CardContent>
                                 </Card>

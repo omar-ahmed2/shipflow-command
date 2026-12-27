@@ -53,6 +53,12 @@ const SellerProfilePage: React.FC = () => {
         enabled: !!id
     });
 
+    // نفس رقم «الباقي ليه/عليه» اللي في شاشة المتاجر، من نفس المصدر
+    const { data: dues = {} } = useQuery<Record<string, { earned: number; paid: number; due: number }>>({
+        queryKey: ['merchant-due'],
+        queryFn: () => api.sellers.dues()
+    });
+
     const { data: settlements = [], isLoading: settlementsLoading } = useQuery<any[]>({
         queryKey: ['settlements', 'seller', id],
         queryFn: () => api.settlements.getAll().then(all => all.filter((s: any) => s.sellerId === id)),
@@ -95,6 +101,7 @@ const SellerProfilePage: React.FC = () => {
         }, 0),
         goodsInTransit: shipments.filter(s => ['assigned', 'out_for_delivery', 'pending'].includes(s.status)).reduce((sum, s) => sum + s.price, 0),
     };
+    const netDue = dues[id!]?.due ?? stats.pendingSettlement;
 
     const handleDelete = async () => {
         try {
@@ -205,19 +212,19 @@ const SellerProfilePage: React.FC = () => {
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <Card className={`border-none shadow-sm ${stats.pendingSettlement >= 0 ? 'bg-emerald-500/5' : 'bg-destructive/5'}`}>
+                        <Card className={`border-none shadow-sm ${netDue >= 0 ? 'bg-emerald-500/5' : 'bg-destructive/5'}`}>
                             <CardHeader className="pb-2">
-                                <CardTitle className={`text-xs font-bold uppercase flex items-center justify-between ${stats.pendingSettlement >= 0 ? 'text-emerald-600' : 'text-destructive'}`}>
-                                    {stats.pendingSettlement >= 0 ? t.sellerWallet : 'مستحقات (مديونية)'}
+                                <CardTitle className={`text-xs font-bold uppercase flex items-center justify-between ${netDue >= 0 ? 'text-emerald-600' : 'text-destructive'}`}>
+                                    {netDue >= 0 ? t.sellerWallet : 'الباقي عليه'}
                                     <Wallet className="w-4 h-4 opacity-50" />
                                 </CardTitle>
                             </CardHeader>
                             <CardContent>
-                                <p className={`text-3xl font-black font-mono-nums ${stats.pendingSettlement >= 0 ? 'text-emerald-600' : 'text-destructive'}`}>
-                                    {formatCurrency(Math.abs(stats.pendingSettlement))} <span className="text-sm">ج.م</span>
+                                <p className={`text-3xl font-black font-mono-nums ${netDue >= 0 ? 'text-emerald-600' : 'text-destructive'}`}>
+                                    {formatCurrency(Math.abs(netDue))} <span className="text-sm">ج.م</span>
                                 </p>
                                 <p className="text-xs text-muted-foreground mt-1">
-                                    {stats.pendingSettlement >= 0 ? 'مستحقات أرباح تنتظر التسوية للتاجر' : 'مبالغ مستحقة لشركة الشحن (شحن مدفوع/مرتجعات)'}
+                                    {netDue >= 0 ? 'فلوس شحناته اللي اتسلمت ناقص اللي اتدفع له' : 'دفعت له أكتر من فلوس شحناته، والفرق عليه'}
                                 </p>
                             </CardContent>
                         </Card>
@@ -232,7 +239,7 @@ const SellerProfilePage: React.FC = () => {
                                 <p className="text-3xl font-black font-mono-nums text-primary">
                                     {formatCurrency(stats.goodsInTransit)} <span className="text-sm">ج.م</span>
                                 </p>
-                                <p className="text-xs text-muted-foreground mt-1">إجمالي قيمة الشحنات قيد التنفيذ</p>
+                                <p className="text-xs text-muted-foreground mt-1">قيمة شحنات لسه في الطريق</p>
                             </CardContent>
                         </Card>
                     </div>

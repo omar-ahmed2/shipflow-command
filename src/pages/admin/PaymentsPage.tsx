@@ -69,10 +69,10 @@ const PaymentsPage: React.FC = () => {
   };
 
   const kpis = [
-    { icon: Wallet, label: t.totalCODExpected, value: totalExpected, color: '#4F8EF7' },
-    { icon: CheckCircle, label: t.totalCollected, value: totalCollected, color: '#10B981' },
-    { icon: Clock, label: t.pendingCollection, value: pending, color: '#F59E0B' },
-    { icon: Package, label: t.codShipments, value: codShipments.length, color: '#A78BFA', isCount: true },
+    { icon: Wallet, label: t.totalCODExpected, note: 'قيمة الشحنات اللي الدفع عند الاستلام واتسلمت', value: totalExpected, color: '#4F8EF7' },
+    { icon: CheckCircle, label: t.totalCollected, note: 'اللي اتأكد إن المندوب حصّله من الفلوس دي', value: totalCollected, color: '#10B981' },
+    { icon: Clock, label: t.pendingCollection, note: 'اتسلمت ولسه ما اتأكدش إن فلوسها اتحصّلت', value: pending, color: '#F59E0B' },
+    { icon: Package, label: t.codShipments, note: 'عدد الشحنات اللي الدفع عند الاستلام واتسلمت', value: codShipments.length, color: '#A78BFA', isCount: true },
   ];
 
   if (shipmentsLoading || couriersLoading) return (
@@ -101,6 +101,7 @@ const PaymentsPage: React.FC = () => {
               }
             </div>
             <p className="text-xs text-muted-foreground mt-1">{kpi.label}</p>
+            <p className="text-[11px] text-muted-foreground/80 mt-1 leading-relaxed">{kpi.note}</p>
             <div className="absolute bottom-0 start-0 end-0 h-px"
               style={{ background: `linear-gradient(90deg, ${kpi.color}50, transparent)` }} />
           </motion.div>
@@ -111,7 +112,10 @@ const PaymentsPage: React.FC = () => {
       {totalExpected > 0 && (
         <div className="admin-card p-6">
           <div className="flex justify-between items-center mb-3">
+            <div>
             <h3 className="font-semibold text-sm">{t.collectionRate}</h3>
+            <p className="text-xs text-muted-foreground mt-0.5">نسبة اللي اتحصّل من إجمالي اللي كان متوقع</p>
+          </div>
             <span className="text-2xl font-bold font-mono-nums" style={{ color: '#10B981' }}>
               {collectionPercent}%
             </span>
@@ -132,7 +136,8 @@ const PaymentsPage: React.FC = () => {
 
       {codByCourier.length > 0 && (
         <div className="admin-card p-6">
-          <h3 className="font-semibold text-sm mb-4">{t.codByCourier}</h3>
+          <h3 className="font-semibold text-sm">{t.codByCourier}</h3>
+          <p className="text-xs text-muted-foreground mb-4">الأخضر اللي حصّله، والأصفر اللي لسه معلق عنده</p>
           <div className="h-[250px]">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={codByCourier}>

@@ -81,7 +81,7 @@ const UsersPage: React.FC = () => {
                     u.role === 'seller' ? 'bg-emerald-500/10 text-emerald-500' : 
                     'bg-amber-500/10 text-amber-500'
                   }`}>
-                    {u.role === 'admin' ? t.admin : u.role === 'seller' ? 'متجر' : t.courier}
+                    {u.role === 'admin' ? t.admin : u.role === 'seller' ? 'متجر' : 'مندوب'}
                   </span>
                 </td>
                 <td className="p-3">

@@ -140,16 +140,16 @@ const CouriersPage: React.FC = () => {
                 {stats.totalCustody > 0 && (
                     <div className="bg-orange-50 dark:bg-orange-950/20 text-orange-600 border border-orange-200 dark:border-orange-900 rounded-lg p-2 mb-3 flex flex-col gap-1 text-sm font-semibold">
                       <div className="flex justify-between items-center opacity-70">
-                        <span className="text-xs">بضاعة بالطريق</span>
+                        <span className="text-xs">قيمة بضاعة في الطريق</span>
                         <span>{formatCurrency(stats.goodsInTransitAmount)} ج</span>
                       </div>
                       <div className="flex justify-between items-center text-primary">
-                        <span className="text-xs">كاش جاهز للتوريد</span>
+                        <span className="text-xs">كاش حصّله ولسه ما ورّدهوش</span>
                         <span className="font-bold">{formatCurrency(stats.pendingAmount)} ج</span>
                       </div>
                       <div className="w-full h-px bg-orange-200 dark:bg-orange-800 my-1"/>
                       <div className="flex justify-between items-center">
-                        <span className="text-xs font-bold text-foreground">إجمالي العهدة</span>
+                        <span className="text-xs font-bold text-foreground">إجمالي اللي معاه</span>
                         <span className="font-bold text-foreground">{formatCurrency(stats.totalCustody)} ج</span>
                       </div>
                     </div>
@@ -187,7 +187,7 @@ const CouriersPage: React.FC = () => {
               <th className="p-3 text-start font-medium">{t.name}</th>
               <th className="p-3 text-start font-medium">{t.phone}</th>
               <th className="p-3 text-start font-medium">الخزنة / بضاعة</th>
-              <th className="p-3 text-start font-medium">إجمالي العهدة</th>
+              <th className="p-3 text-start font-medium">إجمالي اللي معاه</th>
               <th className="p-3 text-start font-medium">{t.successRate}</th>
               <th className="p-3"></th>
             </tr></thead>
@@ -206,8 +206,8 @@ const CouriersPage: React.FC = () => {
                   <td className="p-3 font-mono-nums">{c.phone}</td>
                   <td className="p-3">
                     <div className="flex flex-col text-xs font-mono-nums">
-                      <span className="text-primary font-bold">نقدي: {formatCurrency(stats.pendingAmount)} ج</span>
-                      <span className="text-muted-foreground">بضاعة: {formatCurrency(stats.goodsInTransitAmount)} ج</span>
+                      <span className="text-primary font-bold">كاش: {formatCurrency(stats.pendingAmount)} ج</span>
+                      <span className="text-muted-foreground">بضاعة في الطريق: {formatCurrency(stats.goodsInTransitAmount)} ج</span>
                     </div>
                   </td>
                   <td className="p-3 font-bold text-orange-600">{formatCurrency(stats.totalCustody)} ج</td>

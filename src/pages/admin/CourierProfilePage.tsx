@@ -212,7 +212,7 @@ const CourierProfilePage: React.FC = () => {
                                 <p className="text-3xl font-black font-mono-nums text-orange-600">
                                     {formatCurrency(stats.cashReady)} <span className="text-sm">ج.م</span>
                                 </p>
-                                <p className="text-xs text-muted-foreground mt-1">نقدية محصلة تنتظر التوريد</p>
+                                <p className="text-xs text-muted-foreground mt-1">فلوس حصّلها ولسه ما ورّدهاش</p>
                             </CardContent>
                         </Card>
                         <Card className="border-none shadow-sm bg-primary/5">
@@ -226,7 +226,7 @@ const CourierProfilePage: React.FC = () => {
                                 <p className="text-3xl font-black font-mono-nums text-primary">
                                     {formatCurrency(stats.goodsInTransit)} <span className="text-sm">ج.م</span>
                                 </p>
-                                <p className="text-xs text-muted-foreground mt-1">قيمة الشحنات التي لم تسلم بعد</p>
+                                <p className="text-xs text-muted-foreground mt-1">قيمة شحنات لسه في الطريق</p>
                             </CardContent>
                         </Card>
                     </div>
