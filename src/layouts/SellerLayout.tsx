@@ -225,6 +225,12 @@ const SellerLayout: React.FC = () => {
         {/* Content */}
         <main className="flex-1 p-6">
           <Outlet />
+
+        <footer className="mt-8 border-t border-border/60 pt-4 pb-2 text-center text-xs text-muted-foreground">
+          <a href="/privacy" className="underline hover:text-foreground">سياسة الخصوصية</a>
+          <span className="mx-2">·</span>
+          <span>&copy; {new Date().getFullYear()} ELMona Shipping</span>
+        </footer>
         </main>
 
         {/* Connection Health Monitor */}

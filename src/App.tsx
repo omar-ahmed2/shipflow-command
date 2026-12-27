@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/react";
@@ -7,33 +8,34 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
 import { ThemeProvider } from "@/context/ThemeContext";
-import LoginPage from "./pages/LoginPage";
+const LoginPage = lazy(() => import("./pages/LoginPage"));
+const PrivacyPage = lazy(() => import("./pages/PrivacyPage"));
 import AdminLayout from "./layouts/AdminLayout";
 import CourierLayout from "./layouts/CourierLayout";
-import DashboardPage from "./pages/admin/DashboardPage";
-import ShipmentsPage from "./pages/admin/ShipmentsPage";
-import CreateShipmentPage from "./pages/admin/CreateShipmentPage";
-import ShipmentDetailsPage from "./pages/admin/ShipmentDetailsPage";
-import CouriersPage from "./pages/admin/CouriersPage";
-import SellersPage from "./pages/admin/SellersPage";
-import UsersPage from "./pages/admin/UsersPage";
-import PaymentsPage from "./pages/admin/PaymentsPage";
-import ReportsPage from "./pages/admin/ReportsPage";
-import SettingsPage from "./pages/admin/SettingsPage";
-import CourierHomePage from "./pages/courier/CourierHomePage";
-import CourierShipmentsPage from "./pages/courier/CourierShipmentsPage";
-import CourierShipmentDetailPage from "./pages/courier/CourierShipmentDetailPage";
-import CourierCODPage from "./pages/courier/CourierCODPage";
-import CourierProfilePage from "./pages/courier/CourierProfilePage";
-import AdminCourierProfilePage from "./pages/admin/CourierProfilePage";
-import AdminSellerProfilePage from "./pages/admin/SellerProfilePage";
-import SettlementsPage from "./pages/admin/SettlementsPage";
+const DashboardPage = lazy(() => import("./pages/admin/DashboardPage"));
+const ShipmentsPage = lazy(() => import("./pages/admin/ShipmentsPage"));
+const CreateShipmentPage = lazy(() => import("./pages/admin/CreateShipmentPage"));
+const ShipmentDetailsPage = lazy(() => import("./pages/admin/ShipmentDetailsPage"));
+const CouriersPage = lazy(() => import("./pages/admin/CouriersPage"));
+const SellersPage = lazy(() => import("./pages/admin/SellersPage"));
+const UsersPage = lazy(() => import("./pages/admin/UsersPage"));
+const PaymentsPage = lazy(() => import("./pages/admin/PaymentsPage"));
+const ReportsPage = lazy(() => import("./pages/admin/ReportsPage"));
+const SettingsPage = lazy(() => import("./pages/admin/SettingsPage"));
+const CourierHomePage = lazy(() => import("./pages/courier/CourierHomePage"));
+const CourierShipmentsPage = lazy(() => import("./pages/courier/CourierShipmentsPage"));
+const CourierShipmentDetailPage = lazy(() => import("./pages/courier/CourierShipmentDetailPage"));
+const CourierCODPage = lazy(() => import("./pages/courier/CourierCODPage"));
+const CourierProfilePage = lazy(() => import("./pages/courier/CourierProfilePage"));
+const AdminCourierProfilePage = lazy(() => import("./pages/admin/CourierProfilePage"));
+const AdminSellerProfilePage = lazy(() => import("./pages/admin/SellerProfilePage"));
+const SettlementsPage = lazy(() => import("./pages/admin/SettlementsPage"));
 import SellerLayout from "./layouts/SellerLayout";
-import SellerDashboardPage from "./pages/seller/SellerDashboardPage";
-import SellerShipmentsPage from "./pages/seller/SellerShipmentsPage";
-import SellerCreateShipmentPage from "./pages/seller/SellerCreateShipmentPage";
-import SellerFinancialsPage from "./pages/seller/SellerFinancialsPage";
-import NotFound from "./pages/NotFound";
+const SellerDashboardPage = lazy(() => import("./pages/seller/SellerDashboardPage"));
+const SellerShipmentsPage = lazy(() => import("./pages/seller/SellerShipmentsPage"));
+const SellerCreateShipmentPage = lazy(() => import("./pages/seller/SellerCreateShipmentPage"));
+const SellerFinancialsPage = lazy(() => import("./pages/seller/SellerFinancialsPage"));
+const NotFound = lazy(() => import("./pages/NotFound"));
 
 // Optimized QueryClient for high concurrent load (100+ users)
 const queryClient = new QueryClient({
@@ -136,6 +138,7 @@ const AppRoutes = () => {
           ? <Navigate to={user?.role === 'admin' ? '/dashboard' : user?.role === 'seller' ? '/seller' : '/courier'} replace /> 
           : <LoginPage />
       } />
+      <Route path="/privacy" element={<PrivacyPage />} />
       <Route path="/*" element={<ProtectedRoutes />} />
     </Routes>
   );
@@ -153,7 +156,13 @@ const App = () => (
               v7_relativeSplatPath: true,
             }}
           >
-            <AppRoutes />
+            <Suspense fallback={
+              <div className="min-h-svh flex items-center justify-center bg-background">
+                <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+              </div>
+            }>
+              <AppRoutes />
+            </Suspense>
           </BrowserRouter>
           <Analytics debug={false} />
           <SpeedInsights debug={false} />
