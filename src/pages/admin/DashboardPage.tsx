@@ -4,7 +4,7 @@ import { useTheme } from '@/context/ThemeContext';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { useFinanceSummary, useDashboardDaily, money, daily } from '@/lib/money';
-import { StatusBadge } from '@/components/shared/StatusBadge';
+import { StatusBadge, STATUS_CONFIG } from '@/components/shared/StatusBadge';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { Package, Calendar, Truck, CheckCircle, Wallet, Plus, CircleDollarSign, Landmark, Loader2, TrendingUp, Receipt } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -14,7 +14,7 @@ import { motion } from 'framer-motion';
 import { cardVariants, pageVariants } from '@/animations/variants';
 import CountUp from 'react-countup';
 
-const COLORS = ['#F59E0B', '#06B6D4', '#4F8EF7', '#10B981', '#F87171', '#6B7280'];
+const statusColor = (status: string) => (STATUS_CONFIG as any)[status]?.color ?? '#6B7280';
 
 const ChartTooltip = ({ active, payload, label }: any) => {
   if (!active || !payload?.length) return null;
@@ -102,26 +102,25 @@ const DashboardPage: React.FC = () => {
     // the eight numbers an admin opens the day with, read from dashboard_daily
     today: [
       { icon: Package, label: daily.shipmentsToday.label, value: day?.shipmentsToday ?? 0, color: '#4F8EF7', isAmount: false, description: daily.shipmentsToday.note },
-      { icon: Truck, label: daily.outForDelivery.label, value: day?.outForDelivery ?? 0, color: '#F59E0B', isAmount: false, pulse: true, description: daily.outForDelivery.note },
+      { icon: Truck, label: daily.outForDelivery.label, value: day?.outForDelivery ?? 0, color: '#F59E0B', isAmount: false, description: daily.outForDelivery.note },
       { icon: CheckCircle, label: daily.deliveredToday.label, value: day?.deliveredToday ?? 0, color: '#10B981', isAmount: false, description: daily.deliveredToday.note },
       { icon: Wallet, label: daily.collectedToday.label, value: day?.collectedToday ?? 0, color: '#06B6D4', isAmount: true, description: daily.collectedToday.note },
     ],
     money: [
-      { icon: Truck, label: daily.custodyOutstanding.label, value: day?.custodyOutstanding ?? 0, color: '#A78BFA', isAmount: true, description: daily.custodyOutstanding.note },
       { icon: Landmark, label: daily.merchantPayable.label, value: day?.merchantPayable ?? 0, color: '#F87171', isAmount: true, description: daily.merchantPayable.note },
       { icon: TrendingUp, label: daily.profitThisMonth.label, value: day?.profitThisMonth ?? 0, color: '#8B5CF6', isAmount: true, description: daily.profitThisMonth.note },
-      { icon: CircleDollarSign, label: daily.cashInHand.label, value: day?.cashInHand ?? 0, color: '#059669', isAmount: true, description: daily.cashInHand.note },
     ],
   };
 
+  // one colour per status, taken from the same map the badges use
   const statusData = [
-    { name: t.pending, value: shipments.filter(s => s.status === 'pending').length },
-    { name: t.assigned, value: shipments.filter(s => s.status === 'assigned').length },
-    { name: t.out_for_delivery, value: shipments.filter(s => s.status === 'out_for_delivery').length },
-    { name: t.delivered, value: shipments.filter(s => s.status === 'delivered').length },
-    { name: t.returned, value: shipments.filter(s => s.status === 'returned').length },
-    { name: t.cancelled, value: shipments.filter(s => s.status === 'cancelled').length },
-  ].filter(d => d.value > 0);
+    { key: 'pending', name: t.pending, value: shipments.filter(s => s.status === 'pending').length },
+    { key: 'assigned', name: t.assigned, value: shipments.filter(s => s.status === 'assigned').length },
+    { key: 'out_for_delivery', name: t.out_for_delivery, value: shipments.filter(s => s.status === 'out_for_delivery').length },
+    { key: 'delivered', name: t.delivered, value: shipments.filter(s => s.status === 'delivered').length },
+    { key: 'returned', name: t.returned, value: shipments.filter(s => s.status === 'returned').length },
+    { key: 'cancelled', name: t.cancelled, value: shipments.filter(s => s.status === 'cancelled').length },
+  ].filter(d => d.value > 0).map(d => ({ ...d, color: statusColor(d.key) }));
 
   const latest = [...shipments].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()).slice(0, 10);
 
@@ -174,21 +173,48 @@ const DashboardPage: React.FC = () => {
 
   return (
     <motion.div variants={pageVariants} initial="initial" animate="animate" className="space-y-6">
-      {/* KPI Cards Grouped */}
-      <div className="space-y-6">
-        <div>
-          <h3 className="text-sm font-semibold mb-3 flex items-center gap-2 text-muted-foreground"><Calendar className="w-4 h-4" /> النهارده</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
-            {kpis.today.map((kpi, i) => renderKpiCard(kpi, i))}
+      {/* الرقم الأهم لوحده فوق: فلوسه */}
+      <div className="admin-card p-6 md:p-8 relative overflow-hidden">
+        <div className="absolute -top-16 -end-16 w-56 h-56 rounded-full bg-primary/10 blur-3xl" />
+        <p className="text-sm font-bold text-muted-foreground">{money.cashInHand.label}</p>
+        <p className="text-4xl md:text-5xl font-black font-mono-nums mt-2 tracking-tight" dir="ltr">
+          <CountUp end={finance?.cashInHand ?? 0} duration={0.6} separator="," />
+          <span className="text-base font-bold text-muted-foreground ms-2">ج.م</span>
+        </p>
+        <p className="text-xs text-muted-foreground mt-2">{money.cashInHand.note}</p>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-5 pt-5 border-t border-border/50">
+          <div>
+            <p className="text-[11px] text-muted-foreground">{money.feesEarned.label}</p>
+            <p className="text-base font-bold font-mono-nums" dir="ltr">{formatCurrency(finance?.feesEarned ?? 0)}</p>
+          </div>
+          <div>
+            <p className="text-[11px] text-muted-foreground">{money.courierShares.label}</p>
+            <p className="text-base font-bold font-mono-nums" dir="ltr">− {formatCurrency(finance?.courierShares ?? 0)}</p>
+          </div>
+          <div>
+            <p className="text-[11px] text-muted-foreground">{money.manualExpenses.label}</p>
+            <p className="text-base font-bold font-mono-nums" dir="ltr">− {formatCurrency(finance?.manualExpenses ?? 0)}</p>
           </div>
         </div>
+      </div>
 
-        <div>
-          <h3 className="text-sm font-semibold mb-3 flex items-center gap-2 text-muted-foreground"><Landmark className="w-4 h-4" /> الفلوس</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
-            {kpis.money.map((kpi, i) => renderKpiCard(kpi, i))}
-          </div>
-        </div>
+      {/* الباقي أصغر تحته */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        {[...kpis.today, ...kpis.money].map((kpi, i) => (
+          <motion.div key={kpi.label} custom={i} variants={cardVariants} initial="initial" animate="animate"
+            className="admin-card p-4 flex flex-col">
+            <div className="flex items-center gap-2 mb-2">
+              <kpi.icon className="w-4 h-4" style={{ color: kpi.color }} />
+              <p className="text-xs font-semibold text-muted-foreground">{kpi.label}</p>
+            </div>
+            <p className="text-xl font-bold font-mono-nums" dir="ltr">
+              {kpi.isAmount
+                ? <><CountUp end={kpi.value as number} duration={0.6} separator="," /> <span className="text-[10px] text-muted-foreground">ج.م</span></>
+                : <CountUp end={kpi.value as number} duration={0.6} />}
+            </p>
+            <p className="text-[11px] text-muted-foreground/80 mt-1 leading-snug">{kpi.description}</p>
+          </motion.div>
+        ))}
       </div>
 
       {shipments.length === 0 && (
@@ -238,7 +264,7 @@ const DashboardPage: React.FC = () => {
                     dataKey="value"
                     strokeWidth={0}
                   >
-                    {statusData.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} className="hover:opacity-80 transition-opacity duration-300" />)}
+                    {statusData.map((entry: any, i) => <Cell key={i} fill={entry.color} className="hover:opacity-80 transition-opacity duration-300" />)}
                   </Pie>
                   <Tooltip content={<ChartTooltip />} />
                   <Legend 

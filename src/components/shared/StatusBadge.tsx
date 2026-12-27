@@ -3,7 +3,7 @@ import type { ShipmentStatus } from '@/db/schema';
 import { Clock, UserCheck, Truck, CheckCircle, RotateCcw, XCircle } from 'lucide-react';
 import { motion } from 'framer-motion';
 
-const STATUS_CONFIG: Record<ShipmentStatus, { color: string; bg: string; icon: any; pulse?: boolean }> = {
+export const STATUS_CONFIG: Record<ShipmentStatus, { color: string; bg: string; icon: any; pulse?: boolean }> = {
   pending:          { color: '#F59E0B', bg: 'rgba(245,158,11,0.1)',   icon: Clock },
   assigned:         { color: '#06B6D4', bg: 'rgba(6,182,212,0.1)',    icon: UserCheck },
   out_for_delivery: { color: '#4F8EF7', bg: 'rgba(79,142,247,0.1)',   icon: Truck, pulse: true },

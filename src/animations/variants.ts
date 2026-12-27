@@ -1,19 +1,18 @@
 import { Variants } from "framer-motion";
 
+// Quiet motion: a short fade and a few pixels, nothing that draws attention
+// to itself. Data should arrive, not perform.
 export const pageVariants: Variants = {
-  initial: { opacity: 0, y: 16, filter: "blur(4px)" },
-  animate: {
-    opacity: 1, y: 0, filter: "blur(0px)",
-    transition: { duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] }
-  },
-  exit: { opacity: 0, y: -8, filter: "blur(2px)", transition: { duration: 0.2 } }
+  initial: { opacity: 0, y: 6 },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.16, ease: "easeOut" } },
+  exit: { opacity: 0, transition: { duration: 0.1 } }
 };
 
 export const cardVariants: Variants = {
-  initial: { opacity: 0, y: 24, scale: 0.97 },
+  initial: { opacity: 0, y: 6 },
   animate: (i: number) => ({
-    opacity: 1, y: 0, scale: 1,
-    transition: { delay: i * 0.07, duration: 0.4, ease: "easeOut" }
+    opacity: 1, y: 0,
+    transition: { delay: i * 0.02, duration: 0.16, ease: "easeOut" }
   })
 };
 

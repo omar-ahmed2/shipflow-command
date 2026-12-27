@@ -91,7 +91,7 @@
     --border: 217 33% 14%;
     --input: 217 33% 14%;
     --ring: 216 90% 60%;
-    --sidebar-background: 225 50% 4%;
+    --sidebar-background: 230 60% 16%;
     --sidebar-foreground: 210 40% 96%;
     --sidebar-primary: 216 90% 60%;
     --sidebar-primary-foreground: 0 0% 100%;
@@ -145,6 +145,8 @@
 @layer utilities {
   .font-mono-nums {
     font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum' 1;
   }
   .admin-card {
     @apply bg-card rounded-2xl border shadow-sm hover:shadow-md transition-shadow duration-300;

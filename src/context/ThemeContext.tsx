@@ -12,19 +12,25 @@ interface ThemeContextType {
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [isDark] = useState(true);
+  const [isDark, setIsDark] = useState<boolean>(() => (localStorage.getItem('elmona-theme') ?? 'dark') !== 'light');
   const [lang, setLangState] = useState<Lang>('ar');
 
   const t = translations[lang];
 
   useEffect(() => {
     const root = document.documentElement;
-    root.classList.add('dark');
+    root.classList.toggle('dark', isDark);
     root.dir = t.dir;
     root.lang = t.lang;
-  }, [t]);
+  }, [t, isDark]);
 
-  const toggleTheme = () => {};
+  const toggleTheme = () => {
+    setIsDark(prev => {
+      const next = !prev;
+      localStorage.setItem('elmona-theme', next ? 'dark' : 'light');
+      return next;
+    });
+  };
   const setLang = () => {};
 
   return (

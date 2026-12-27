@@ -219,9 +219,12 @@ select
   -- appended below, in this order, so the existing columns keep their names
   (select coalesce(sum(amount), 0) from public.expenses where category = 'manual') as manual_expenses,
   (select coalesce(sum(amount), 0) from public.expenses where category = 'courier_share') as courier_shares,
-  (select coalesce(sum(price + shipping_fee), 0) from public.shipments
-     where cod_collected and status = 'delivered' and payment_type = 'COD')
-    - (select coalesce(sum(amount), 0) from public.settlements) as cash_in_hand,
+  -- His money: the shipping fees that came in, minus the couriers' shares,
+  -- minus the expenses he records himself. This is the one figure he keeps in
+  -- his head, so every other screen shows this same number and nothing competes
+  -- with it. Recording an expense lowers it by exactly that amount.
+  (select coalesce(sum(shipping_fee), 0) from public.shipments where status in ('delivered','returned'))
+    - (select coalesce(sum(amount), 0) from public.expenses) as cash_in_hand,
   (select coalesce(sum(price + shipping_fee), 0) from public.shipments
      where cod_collected and status = 'delivered' and payment_type = 'COD'
        and not exists (select 1 from public.settlement_splits sp where sp.shipment_id = shipments.id)
