@@ -345,6 +345,16 @@ export const api = {
       }
       return withRetry(fn);
     },
+    // اللي لسه لكل تاجر، من الدفتر: اللي ليه ناقص اللي اتدفع له
+    dues: async () => {
+      const { data, error } = await (supabase as any).from('merchant_due').select('*');
+      if (error) throw error;
+      const map: Record<string, { earned: number; paid: number; due: number }> = {};
+      (data ?? []).forEach((r: any) => {
+        map[r.seller_id] = { earned: Number(r.earned ?? 0), paid: Number(r.paid ?? 0), due: Number(r.due ?? 0) };
+      });
+      return map;
+    },
     getById: async (id: string) => {
       const fn = async () => {
         const { data, error } = await supabase.from('sellers').select('*').eq('id', id).single();

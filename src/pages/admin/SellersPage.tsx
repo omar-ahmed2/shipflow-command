@@ -27,6 +27,7 @@ const SellersPage: React.FC = () => {
   // Queries
   const { data: sellers = [], isLoading: sellerLoading } = useQuery<any[]>({ queryKey: ['sellers'], queryFn: () => api.sellers.getAll() });
   const { data: shipments = [], isLoading: shipLoading } = useQuery<any[]>({ queryKey: ['shipments'], queryFn: () => api.shipments.getAll() });
+  const { data: dues = {} } = useQuery<Record<string, { earned: number; paid: number; due: number }>>({ queryKey: ['merchant-due'], queryFn: () => api.sellers.dues() });
 
   const isLoading = sellerLoading || shipLoading;
 
@@ -129,6 +130,7 @@ const SellersPage: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {filtered.map(s => {
             const stats = getSellerStats(s.id);
+            const due = dues[s.id]?.due ?? stats.pendingAmount;
             return (
               <div key={s.id} className="admin-card p-5 hover:-translate-y-1 transition-transform relative">
                 <div className="flex justify-between items-start mb-4">
@@ -149,21 +151,21 @@ const SellersPage: React.FC = () => {
                   </Button>
                 </div>
                 
-                {stats.pendingAmount !== 0 && (
+                {(due !== 0 || stats.pendingAmount !== 0) && (
                     <div className="bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900 rounded-lg p-3 mb-3 space-y-1">
                       <div className="flex justify-between items-center text-xs text-muted-foreground">
-                        <span>إجمالي المبيعات:</span>
-                        <span className="font-mono-nums">{formatCurrency(stats.deliveredValue)} ج</span>
+                        <span>اللي ليه على شحناته:</span>
+                        <span className="font-mono-nums">{formatCurrency(dues[s.id]?.earned ?? stats.deliveredValue)} ج</span>
                       </div>
-                      {stats.returnFeesValue > 0 && (
-                        <div className="flex justify-between items-center text-xs text-rose-500">
-                          <span>خصم مرتجعات:</span>
-                          <span className="font-mono-nums">-{formatCurrency(stats.returnFeesValue)} ج</span>
-                        </div>
-                      )}
-                      <div className="flex justify-between items-center text-sm font-bold text-emerald-600 pt-1 border-t border-emerald-200/50">
-                        <span>المستحق الصافي:</span>
-                        <span className="font-mono-nums">{formatCurrency(stats.pendingAmount)} ج</span>
+                      <div className="flex justify-between items-center text-xs text-muted-foreground">
+                        <span>اللي اتدفع له:</span>
+                        <span className="font-mono-nums">{formatCurrency(dues[s.id]?.paid ?? 0)} ج</span>
+                      </div>
+                      <div className="flex justify-between items-center text-sm font-bold pt-1 border-t border-emerald-200/50">
+                        <span className={due > 0 ? 'text-emerald-600' : 'text-rose-500'}>
+                          {due > 0 ? 'لسه ليه بعد اللي اتدفع:' : due < 0 ? 'عليه:' : 'متسدد بالكامل:'}
+                        </span>
+                        <span className={`font-mono-nums ${due > 0 ? 'text-emerald-600' : 'text-rose-500'}`}>{formatCurrency(Math.abs(due))} ج</span>
                       </div>
                     </div>
                 )}
