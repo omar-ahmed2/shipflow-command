@@ -119,9 +119,15 @@ begin
     );
     v_company := coalesce((v_override->>'company_share')::numeric, p_default_company_share, 0);
     v_courier := coalesce((v_override->>'courier_share')::numeric, p_default_courier_share, 0);
-    v_handover := r.cash_from_customer - v_company - v_courier;
+    -- the courier keeps his share out of the cash and hands over the rest.
+    -- The company's share is the fee it keeps, which is already inside that
+    -- cash, so subtracting it again would leave the company short by its own fee.
+    v_handover := r.cash_from_customer - v_courier;
 
     if v_handover < 0 then
+      raise exception 'The courier share is bigger than the cash on shipment %', r.id;
+    end if;
+    if v_company + v_courier > r.cash_from_customer then
       raise exception 'Company and courier shares exceed the cash on shipment %', r.id;
     end if;
 

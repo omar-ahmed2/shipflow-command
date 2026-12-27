@@ -37,8 +37,10 @@ export const SettleCourierDialog: React.FC<Props> = ({ open, courierName, courie
   const company = Number(companyShare || 0);
   const courier = Number(courierShare || 0);
   const perShipment = company + courier;
-  const handover = totalCash - perShipment * shipments.length;
-  const tooMuch = cashPer.some(s => s.cash < perShipment);
+  // the courier keeps his share out of the cash and hands over the rest; the
+  // company's share is the fee it keeps, already inside that cash
+  const handover = totalCash - courier * shipments.length;
+  const tooMuch = cashPer.some(s => s.cash < courier) || cashPer.some(s => s.cash < perShipment);
 
   const reset = () => { setCompanyShare(''); setCourierShare(''); setError(null); };
 
@@ -121,7 +123,7 @@ export const SettleCourierDialog: React.FC<Props> = ({ open, courierName, courie
               <span className="font-bold flex items-center gap-1"><Wallet className="w-3.5 h-3.5" /> المطلوب توريده</span>
               <span className="font-black font-mono-nums">{formatCurrency(Math.max(0, handover))} ج</span>
             </div>
-            <p className="text-xs text-muted-foreground">النقد المحصل − حصة الشركة − {money.courierShareThisSettlement.label}</p>
+            <p className="text-xs text-muted-foreground">الفلوس اللي حصّلها − {money.courierShareThisSettlement.label}</p>
           </div>
 
           {tooMuch && (
