@@ -362,6 +362,39 @@ export const api = {
       return withRetry(fn);
     }
   },
+  expenses: {
+    list: async () => {
+      // only what he entered himself; the courier shares are booked by
+      // settlements and belong to the courier side, not this list
+      const { data, error } = await (supabase as any)
+        .from('expenses')
+        .select('*')
+        .eq('category', 'manual')
+        .order('spent_at', { ascending: false })
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      return (data ?? []).map((e: any) => ({
+        id: e.id,
+        amount: e.amount,
+        description: e.description,
+        spentAt: e.spent_at,
+        category: e.category,
+      }));
+    },
+    create: async (input: { amount: number; description: string; spentAt: string }) => {
+      const { error } = await (supabase as any).from('expenses').insert({
+        amount: input.amount,
+        description: input.description,
+        spent_at: input.spentAt,
+        category: 'manual',
+      });
+      if (error) throw error;
+    },
+    remove: async (id: string) => {
+      const { error } = await (supabase as any).from('expenses').delete().eq('id', id);
+      if (error) throw error;
+    },
+  },
   finance: {
     // what this courier is still holding, from the custody view
     courierCustody: async (courierId: string) => {
@@ -421,6 +454,7 @@ export const api = {
         merchantEarnings: n(data.merchant_earnings),
         merchantPaid: n(data.merchant_paid),
         merchantCount: n(data.merchant_count),
+        openingAdjustments: n(data.opening_adjustments),
         otherIncome: 0,
       };
     },

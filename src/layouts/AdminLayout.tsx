@@ -67,6 +67,7 @@ const AdminLayout: React.FC = () => {
     { icon: Users, label: t.users, path: '/users' },
     { icon: Receipt, label: t.settlementsHub || 'التحصيلات', path: '/settlements' },
     { icon: Wallet, label: t.payments, path: '/payments' },
+    { icon: Receipt, label: 'المصاريف', path: '/expenses' },
     { icon: BarChart3, label: t.reports, path: '/reports' },
     { icon: Settings, label: t.settings, path: '/settings' },
   ];

@@ -182,7 +182,7 @@ const DashboardPage: React.FC = () => {
           <span className="text-base font-bold text-muted-foreground ms-2">ج.م</span>
         </p>
         <p className="text-xs text-muted-foreground mt-2">{money.cashInHand.note}</p>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-5 pt-5 border-t border-border/50">
+        <div className={`grid grid-cols-1 ${(finance?.openingAdjustments ?? 0) > 0 ? 'sm:grid-cols-4' : 'sm:grid-cols-3'} gap-3 mt-5 pt-5 border-t border-border/50`}>
           <div>
             <p className="text-[11px] text-muted-foreground">{money.feesEarned.label}</p>
             <p className="text-base font-bold font-mono-nums" dir="ltr">{formatCurrency(finance?.feesEarned ?? 0)}</p>
@@ -195,6 +195,12 @@ const DashboardPage: React.FC = () => {
             <p className="text-[11px] text-muted-foreground">{money.manualExpenses.label}</p>
             <p className="text-base font-bold font-mono-nums" dir="ltr">− {formatCurrency(finance?.manualExpenses ?? 0)}</p>
           </div>
+          {(finance?.openingAdjustments ?? 0) > 0 && (
+            <div>
+              <p className="text-[11px] text-muted-foreground">{money.openingAdjustment.label}</p>
+              <p className="text-base font-bold font-mono-nums" dir="ltr">− {formatCurrency(finance?.openingAdjustments ?? 0)}</p>
+            </div>
+          )}
         </div>
       </div>
 

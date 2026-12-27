@@ -21,6 +21,7 @@ const SellersPage = lazy(() => import("./pages/admin/SellersPage"));
 const UsersPage = lazy(() => import("./pages/admin/UsersPage"));
 const PaymentsPage = lazy(() => import("./pages/admin/PaymentsPage"));
 const ReportsPage = lazy(() => import("./pages/admin/ReportsPage"));
+const ExpensesPage = lazy(() => import("./pages/admin/ExpensesPage"));
 const SettingsPage = lazy(() => import("./pages/admin/SettingsPage"));
 const CourierHomePage = lazy(() => import("./pages/courier/CourierHomePage"));
 const CourierShipmentsPage = lazy(() => import("./pages/courier/CourierShipmentsPage"));
@@ -79,6 +80,7 @@ const ProtectedRoutes = () => {
           <Route path="/payments" element={<PaymentsPage />} />
           <Route path="/settlements" element={<SettlementsPage />} />
           <Route path="/reports" element={<ReportsPage />} />
+          <Route path="/expenses" element={<ExpensesPage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
         </Route>

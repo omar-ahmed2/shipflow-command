@@ -28,6 +28,7 @@ export type FinanceSummary = {
   merchantEarnings: number;
   merchantPaid: number;
   merchantCount: number;
+  openingAdjustments: number;
 };
 
 export const SINCE_START = 'من أول ما بدأت';
@@ -63,6 +64,10 @@ export const money = {
   manualExpenses: {
     label: 'مصروفات كتبتها بنفسك',
     note: 'بتتخصم من فلوسك: أي مصروف بتضيفه بيقلل الرقم اللي فوق بمقداره',
+  },
+  openingAdjustment: {
+    label: 'تصفير الحساب',
+    note: 'الفلوس اللي كانت في إيدك يوم ما صفّرنا الحساب، عشان تبدأ تحسب من هنا',
   },
 
   // ---- النتيجة
