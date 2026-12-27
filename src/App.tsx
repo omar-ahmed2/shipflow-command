@@ -21,9 +21,6 @@ const SellersPage = lazy(() => import("./pages/admin/SellersPage"));
 const UsersPage = lazy(() => import("./pages/admin/UsersPage"));
 const PaymentsPage = lazy(() => import("./pages/admin/PaymentsPage"));
 const ReportsPage = lazy(() => import("./pages/admin/ReportsPage"));
-const AirportBoard = lazy(() => import("./pages/admin/Designs").then(m => ({ default: m.AirportBoard })));
-const Waybill = lazy(() => import("./pages/admin/Designs").then(m => ({ default: m.Waybill })));
-const ControlRoom = lazy(() => import("./pages/admin/Designs").then(m => ({ default: m.ControlRoom })));
 const SettingsPage = lazy(() => import("./pages/admin/SettingsPage"));
 const CourierHomePage = lazy(() => import("./pages/courier/CourierHomePage"));
 const CourierShipmentsPage = lazy(() => import("./pages/courier/CourierShipmentsPage"));
@@ -85,10 +82,6 @@ const ProtectedRoutes = () => {
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
         </Route>
-        {/* the design directions stand on their own, without the app shell */}
-        <Route path="/design/airport" element={<AirportBoard />} />
-        <Route path="/design/waybill" element={<Waybill />} />
-        <Route path="/design/control" element={<ControlRoom />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     );
