@@ -267,6 +267,8 @@ export const api = {
         if (updates.deliveredAt) dbUpdates.delivered_at = updates.deliveredAt;
         if (updates.updatedAt) dbUpdates.updated_at = updates.updatedAt;
         if (updates.courierCollected !== undefined) dbUpdates.courier_collected = updates.courierCollected;
+        if (updates.codCollected !== undefined) dbUpdates.cod_collected = updates.codCollected;
+        if (updates.sellerSettled !== undefined) dbUpdates.seller_settled = updates.sellerSettled;
         if (updates.notes !== undefined) dbUpdates.notes = updates.notes;
         
         const { error } = await supabase.from('shipments').update(dbUpdates).eq('id', id);
