@@ -80,7 +80,7 @@ const ProtectedRoutes = () => {
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
         </Route>
-        <Route path="*" element={<Navigate to="/dashboard" replace />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
     );
   }
@@ -95,7 +95,7 @@ const ProtectedRoutes = () => {
           <Route path="/seller/financials" element={<SellerFinancialsPage />} />
           <Route path="/" element={<Navigate to="/seller" replace />} />
         </Route>
-        <Route path="*" element={<Navigate to="/seller" replace />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
     );
   }
@@ -110,7 +110,7 @@ const ProtectedRoutes = () => {
         <Route path="/courier/profile" element={<CourierProfilePage />} />
         <Route path="/" element={<Navigate to="/courier" replace />} />
       </Route>
-      <Route path="*" element={<Navigate to="/courier" replace />} />
+      <Route path="*" element={<NotFound />} />
     </Routes>
   );
 };
