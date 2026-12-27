@@ -72,9 +72,9 @@ const ExpensesPage: React.FC = () => {
       <div className="admin-card p-6">
         <p className="text-sm font-bold text-muted-foreground">اللي اتخصم من فلوسك</p>
         <p className="text-4xl font-black font-mono-nums mt-2 text-end" dir="ltr">
-          {formatCurrency(finance?.manualExpenses ?? 0)} <span className="text-sm font-bold text-muted-foreground">ج.م</span>
+          {formatCurrency(finance?.totalExpenses ?? 0)} <span className="text-sm font-bold text-muted-foreground">ج.م</span>
         </p>
-        <p className="text-xs text-muted-foreground mt-1">مجموع المصاريف اللي كتبتها بنفسك، وكلها متخصومة من فلوسك</p>
+        <p className="text-xs text-muted-foreground mt-1">حصص المناديب + تصفير الحساب + المصروفات اللي كتبتها، وكلهم متخصومين من فلوسك</p>
         <div className={`grid grid-cols-2 ${(finance?.openingAdjustments ?? 0) > 0 ? 'sm:grid-cols-3' : ''} gap-3 mt-4 pt-4 border-t border-border/50`}>
           <div>
             <p className="text-xs text-muted-foreground">فلوسك قبل مصاريفك</p>
@@ -120,8 +120,8 @@ const ExpensesPage: React.FC = () => {
       {/* كل مصروف بسطر */}
       <div className="admin-card">
         <div className="flex items-center justify-between px-6 py-4 border-b border-border/50">
-          <h3 className="text-sm font-bold flex items-center gap-2"><Wallet className="w-4 h-4 text-primary" /> المصاريف اللي كتبتها</h3>
-          <span className="text-xs text-muted-foreground">{expenses.length} مصروف</span>
+          <h3 className="text-sm font-bold flex items-center gap-2"><Wallet className="w-4 h-4 text-primary" /> كل اللي اتخصم من فلوسك</h3>
+          <span className="text-xs text-muted-foreground">{expenses.length} سطر</span>
         </div>
         {isLoading ? (
           <div className="p-8 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>
@@ -129,25 +129,38 @@ const ExpensesPage: React.FC = () => {
           <div className="p-8 text-center text-sm text-muted-foreground">مفيش مصاريف مسجلة لحد دلوقتي.</div>
         ) : (
           <div className="divide-y divide-border/40">
-            {expenses.map(e => (
-              <div key={e.id} className="flex items-center justify-between gap-4 px-6 py-3">
-                <div className="min-w-0">
-                  <p className="text-sm font-medium">{e.description}</p>
-                  <p className="text-xs text-muted-foreground mt-0.5" dir="ltr">{e.spentAt}</p>
+            {expenses.map(e => {
+              const system = e.category !== 'manual';
+              const title = e.category === 'opening' ? 'تصفير الحساب'
+                : e.category === 'courier_share' ? 'حصة مندوب في تسوية'
+                : e.description;
+              return (
+                <div key={e.id} className="flex items-center justify-between gap-4 px-6 py-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium flex items-center gap-2">
+                      {title}
+                      {system && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-muted text-muted-foreground">من السيستم</span>}
+                    </p>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      {system ? e.description + ' — ' : ''}<span dir="ltr">{e.spentAt}</span>
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-3 shrink-0">
+                    <p className="text-sm font-bold font-mono-nums" dir="ltr">− {formatCurrency(Number(e.amount))}</p>
+                    {!system && (
+                      <button onClick={() => remove(e.id)} className="text-muted-foreground hover:text-destructive transition-colors" title="امسح">
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
                 </div>
-                <div className="flex items-center gap-3 shrink-0">
-                  <p className="text-sm font-bold font-mono-nums" dir="ltr">− {formatCurrency(Number(e.amount))}</p>
-                  <button onClick={() => remove(e.id)} className="text-muted-foreground hover:text-destructive transition-colors" title="امسح">
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
         {expenses.length > 0 && (
           <div className="flex items-center justify-between px-6 py-3 border-t border-border/50">
-            <p className="text-xs font-bold text-muted-foreground">المجموع اللي اتخصم</p>
+            <p className="text-xs font-bold text-muted-foreground">المجموع اللي اتخصم (نفس الرقم اللي فوق)</p>
             <p className="text-sm font-black font-mono-nums" dir="ltr">− {formatCurrency(totalSpent)}</p>
           </div>
         )}

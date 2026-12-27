@@ -374,12 +374,11 @@ export const api = {
   },
   expenses: {
     list: async () => {
-      // only what he entered himself; the courier shares are booked by
-      // settlements and belong to the courier side, not this list
+      // كل اللي اتخصم من فلوسه: اللي كتبه بنفسه، وحصص المناديب اللي
+      // التسويات بتسجلها، والتصفير. الصفوف بتتفرق بالنوع في الشاشة.
       const { data, error } = await (supabase as any)
         .from('expenses')
         .select('*')
-        .eq('category', 'manual')
         .order('spent_at', { ascending: false })
         .order('created_at', { ascending: false });
       if (error) throw error;
