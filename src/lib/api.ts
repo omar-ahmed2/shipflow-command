@@ -363,6 +363,32 @@ export const api = {
     }
   },
   finance: {
+    // what this courier is still holding, from the custody view
+    courierCustody: async (courierId: string) => {
+      const { data, error } = await (supabase as any)
+        .from('courier_custody')
+        .select('cash_outstanding')
+        .eq('courier_id', courierId)
+        .maybeSingle();
+      if (error) throw error;
+      return Number(data?.cash_outstanding ?? 0);
+    },
+    // the eight daily numbers the dashboard opens with
+    daily: async () => {
+      const { data, error } = await (supabase as any).from('dashboard_daily').select('*').single();
+      if (error) throw error;
+      const n = (v: any) => Number(v ?? 0);
+      return {
+        shipmentsToday: n(data.shipments_today),
+        outForDelivery: n(data.out_for_delivery),
+        deliveredToday: n(data.delivered_today),
+        collectedToday: n(data.collected_today),
+        custodyOutstanding: n(data.custody_outstanding),
+        merchantPayable: n(data.merchant_payable),
+        profitThisMonth: n(data.profit_this_month),
+        cashInHand: n(data.cash_in_hand),
+      };
+    },
     settleCourier: async (courierId: string, shipmentIds: string[], companyShare: number, courierShare: number) => {
       const { data, error } = await (supabase as any).rpc('settle_courier', {
         p_courier_id: courierId,

@@ -138,3 +138,33 @@ export function useFinanceSummary() {
     staleTime: 30_000,
   });
 }
+
+export type DashboardDaily = {
+  shipmentsToday: number;
+  outForDelivery: number;
+  deliveredToday: number;
+  collectedToday: number;
+  custodyOutstanding: number;
+  merchantPayable: number;
+  profitThisMonth: number;
+  cashInHand: number;
+};
+
+export const daily = {
+  shipmentsToday: { label: 'شحنات النهارده', note: 'الشحنات اللي اتسجلت النهارده' },
+  outForDelivery: { label: 'في الطريق', note: 'شحنات مع المندوب دلوقتي، لسه ما اتسلمتش' },
+  deliveredToday: { label: 'اتسلمت النهارده', note: 'شحنات وصلت للعميل النهارده' },
+  collectedToday: { label: 'فلوس اتحصّلت النهارده', note: 'كاش الشحنات اللي اتسلمت النهارده والدفع عند الاستلام' },
+  custodyOutstanding: { label: 'فلوس لسه مع المناديب', note: 'حصّلوا فلوس من العملاء ولسه ما ورّدوهاش' },
+  merchantPayable: { label: 'فلوس لسه للتجار', note: 'مستحقة للتجار ولسه ما اتدفعتش' },
+  profitThisMonth: { label: 'مكسبك الشهر ده', note: 'رسوم الشحن اللي دخلت الشهر ده ناقص مصروفات الشهر ده' },
+  cashInHand: { label: 'الكاش اللي في إيدك', note: 'اللي خدته من العملاء ناقص اللي دفعته للمناديب والتجار' },
+} as const;
+
+export function useDashboardDaily() {
+  return useQuery<DashboardDaily>({
+    queryKey: ['dashboard-daily'],
+    queryFn: () => api.finance.daily(),
+    staleTime: 30_000,
+  });
+}

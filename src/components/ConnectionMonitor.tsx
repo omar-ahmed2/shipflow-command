@@ -41,7 +41,7 @@ export const ConnectionMonitor: React.FC = () => {
   return (
     <div 
       className="fixed bottom-4 left-4 z-50 flex items-center gap-2 px-2 py-1 bg-emerald-500/10 rounded-full text-xs text-emerald-600 opacity-50 hover:opacity-100 transition-opacity cursor-default"
-      title={`آخر فحص: ${lastChecked?.toLocaleTimeString('ar-EG')}`}
+      title={`آخر فحص: ${lastChecked?.toLocaleTimeString('ar-EG-u-nu-latn')}`}
     >
       <Wifi className="w-3 h-3" />
       <span>متصل</span>

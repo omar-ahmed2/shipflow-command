@@ -28,8 +28,15 @@ const CourierCODPage: React.FC = () => {
     s.paymentType === 'COD' && s.status === 'delivered'
   );
 
+  const { data: custody = 0 } = useQuery<number>({
+    queryKey: ['courier_custody', courierProfile?.id],
+    queryFn: () => api.finance.courierCustody(courierProfile!.id),
+    enabled: !!courierProfile?.id,
+  });
+
   const expected = codShipments.reduce((s, sh) => s + sh.price + (sh.shippingFee || 0), 0);
   const collected = codShipments.filter(s => s.courierCollected).reduce((s, sh) => s + sh.price + (sh.shippingFee || 0), 0);
+  const notYet = Math.max(0, expected - collected);
 
   const confirmCollection = async (id: string) => {
     try {
@@ -58,17 +65,25 @@ const CourierCODPage: React.FC = () => {
           <div className="w-9 h-9 rounded-xl flex items-center justify-center mb-2 mx-0 ms-auto" style={{ background: 'rgba(167,139,250,0.15)' }}>
             <Wallet className="w-4 h-4" style={{ color: 'hsl(var(--primary))' }} />
           </div>
-          <p className="text-xl font-bold font-mono-nums"><CountUp end={expected} duration={1.2} separator="," /></p>
-          <p className="text-xs text-muted-foreground">{money.cashCollected.label}</p>
-          <p className="text-xs text-muted-foreground/70">مجموع نقد الشحنات المسلمة، دفع عند الاستلام</p>
+          <p className="text-xl font-bold font-mono-nums" dir="ltr"><CountUp end={notYet} duration={1.2} separator="," /></p>
+          <p className="text-xs text-muted-foreground">اللي لسه ما حصّلته</p>
+          <p className="text-xs text-muted-foreground/70">كاش شحنات مسلمة ولسه ما أكدتش إنك خدته من العميل</p>
         </motion.div>
         <motion.div custom={1} variants={cardVariants} initial="initial" animate="animate" className="courier-card p-4 text-right">
           <div className="w-9 h-9 rounded-xl flex items-center justify-center mb-2 mx-0 ms-auto" style={{ background: 'rgba(16,185,129,0.15)' }}>
             <CheckCircle className="w-4 h-4" style={{ color: '#10B981' }} />
           </div>
-          <p className="text-xl font-bold font-mono-nums"><CountUp end={collected} duration={1.2} separator="," /></p>
-          <p className="text-xs text-muted-foreground">ما أكدت تحصيله</p>
-          <p className="text-xs text-muted-foreground/70">الشحنات التي أكدت استلام نقدها من العميل</p>
+          <p className="text-xl font-bold font-mono-nums" dir="ltr"><CountUp end={collected} duration={1.2} separator="," /></p>
+          <p className="text-xs text-muted-foreground">اللي حصّلته من العملاء</p>
+          <p className="text-xs text-muted-foreground/70">كاش الشحنات اللي أكدت إنك خدته من العميل</p>
+        </motion.div>
+        <motion.div custom={2} variants={cardVariants} initial="initial" animate="animate" className="courier-card p-4 text-right col-span-2">
+          <div className="w-9 h-9 rounded-xl flex items-center justify-center mb-2 mx-0 ms-auto" style={{ background: 'rgba(248,113,113,0.15)' }}>
+            <Wallet className="w-4 h-4" style={{ color: '#F87171' }} />
+          </div>
+          <p className="text-xl font-bold font-mono-nums" dir="ltr"><CountUp end={custody} duration={1.2} separator="," /></p>
+          <p className="text-xs text-muted-foreground">اللي لازم تسلمه للشركة</p>
+          <p className="text-xs text-muted-foreground/70">كاش حصّلته ولسه ما وردتهوش للشركة</p>
         </motion.div>
       </div>
 

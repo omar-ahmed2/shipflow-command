@@ -178,7 +178,9 @@ grant execute on function public.settle_courier(uuid, uuid[], numeric, numeric, 
 insert into public.expenses (amount, description, spent_at, category, created_by)
 select round(f.fees - (f.collected - f.paid) - f.already, 2),
        'حصة المناديب في التسويات القديمة (قبل تفعيل التسويات التفصيلية)',
-       date '2026-12-27',
+       -- dated with the last old settlement, not today, so it never shows up
+       -- as a loss in this month's profit
+       coalesce((select max(date)::date from public.settlements where courier_id is not null), date '2026-08-23'),
        'courier_share',
        (select id from public.users where role = 'admin' order by created_at limit 1)
   from (

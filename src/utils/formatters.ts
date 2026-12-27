@@ -1,11 +1,11 @@
 export const formatDate = (date: string, lang: string = 'ar'): string => {
-  return new Date(date).toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-US', {
+  return new Date(date).toLocaleDateString(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-US', {
     year: 'numeric', month: 'short', day: 'numeric'
   });
 };
 
 export const formatDateTime = (date: string, lang: string = 'ar'): string => {
-  return new Date(date).toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-US', {
+  return new Date(date).toLocaleString(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-US', {
     year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
   });
 };

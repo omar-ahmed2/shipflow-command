@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTheme } from '@/context/ThemeContext';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
-import { useFinanceSummary, money } from '@/lib/money';
+import { useFinanceSummary, useDashboardDaily, money, daily } from '@/lib/money';
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { Package, Calendar, Truck, CheckCircle, Wallet, Plus, CircleDollarSign, Landmark, Loader2, TrendingUp, Receipt } from 'lucide-react';
@@ -45,8 +45,9 @@ const DashboardPage: React.FC = () => {
   const { data: couriers = [], isLoading: courierLoading } = useQuery<any[]>({ queryKey: ['couriers'], queryFn: () => api.couriers.getAll() });
   const { data: settlements = [], isLoading: settlementLoading } = useQuery<any[]>({ queryKey: ['settlements'], queryFn: api.settlements.getAll });
   const { data: finance, isLoading: financeLoading } = useFinanceSummary();
+  const { data: day, isLoading: dayLoading } = useDashboardDaily();
 
-  const isLoading = shipLoading || courierLoading || settlementLoading || financeLoading;
+  const isLoading = shipLoading || courierLoading || settlementLoading || financeLoading || dayLoading;
 
   // Memoized Calculations
   const stats = useMemo(() => {
@@ -98,27 +99,19 @@ const DashboardPage: React.FC = () => {
 
   const f = finance;
   const kpis = {
-    // every figure below is read from finance_summary, and every label says
-    // what it counts and over what period
-    financial: [
-      { icon: CircleDollarSign, label: money.feesEarned.label, value: f?.feesEarned ?? 0, color: '#10B981', isAmount: true, description: money.feesEarned.note },
-      { icon: Wallet, label: money.totalExpenses.label, value: f?.totalExpenses ?? 0, color: '#F87171', isAmount: true, description: money.totalExpenses.note },
-      { icon: TrendingUp, label: money.netProfit.label, value: f?.netProfit ?? 0, color: '#4F8EF7', isAmount: true, description: money.netProfit.note },
-      { icon: Landmark, label: money.cashInHand.label, value: f?.cashInHand ?? 0, color: '#059669', isAmount: true, description: money.cashInHand.note },
+    // the eight numbers an admin opens the day with, read from dashboard_daily
+    today: [
+      { icon: Package, label: daily.shipmentsToday.label, value: day?.shipmentsToday ?? 0, color: '#4F8EF7', isAmount: false, description: daily.shipmentsToday.note },
+      { icon: Truck, label: daily.outForDelivery.label, value: day?.outForDelivery ?? 0, color: '#F59E0B', isAmount: false, pulse: true, description: daily.outForDelivery.note },
+      { icon: CheckCircle, label: daily.deliveredToday.label, value: day?.deliveredToday ?? 0, color: '#10B981', isAmount: false, description: daily.deliveredToday.note },
+      { icon: Wallet, label: daily.collectedToday.label, value: day?.collectedToday ?? 0, color: '#06B6D4', isAmount: true, description: daily.collectedToday.note },
     ],
-    expenses: [
-      { icon: Truck, label: money.courierShares.label, value: f?.courierShares ?? 0, color: '#8B5CF6', isAmount: true, description: money.courierShares.note },
-      { icon: Receipt, label: money.manualExpenses.label, value: f?.manualExpenses ?? 0, color: '#F59E0B', isAmount: true, description: money.manualExpenses.note },
+    money: [
+      { icon: Truck, label: daily.custodyOutstanding.label, value: day?.custodyOutstanding ?? 0, color: '#A78BFA', isAmount: true, description: daily.custodyOutstanding.note },
+      { icon: Landmark, label: daily.merchantPayable.label, value: day?.merchantPayable ?? 0, color: '#F87171', isAmount: true, description: daily.merchantPayable.note },
+      { icon: TrendingUp, label: daily.profitThisMonth.label, value: day?.profitThisMonth ?? 0, color: '#8B5CF6', isAmount: true, description: daily.profitThisMonth.note },
+      { icon: CircleDollarSign, label: daily.cashInHand.label, value: day?.cashInHand ?? 0, color: '#059669', isAmount: true, description: daily.cashInHand.note },
     ],
-    liabilities: [
-      { icon: Wallet, label: money.custodyOutstanding.label, value: f?.custodyOutstanding ?? 0, color: '#A78BFA', isAmount: true, description: money.custodyOutstanding.note },
-      { icon: Landmark, label: money.merchantPayable.label, value: f?.merchantPayable ?? 0, color: '#06B6D4', isAmount: true, description: money.merchantPayable.note },
-    ],
-    shipments: [
-      { icon: Package, label: t.totalShipments, value: shipments.length, color: '#4F8EF7', isAmount: false, description: 'كل الشحنات المسجلة في النظام' },
-      { icon: CheckCircle, label: t.delivered, value: stats.deliveredAll.length, color: '#10B981', isAmount: false, description: 'شحنات سُلمت للعميل' },
-      { icon: Truck, label: t.onTheWay, value: stats.onWay.length, color: '#F59E0B', isAmount: false, pulse: true, description: 'مع المناديب الآن، لم تُسلم بعد' },
-    ]
   };
 
   const statusData = [
@@ -184,31 +177,16 @@ const DashboardPage: React.FC = () => {
       {/* KPI Cards Grouped */}
       <div className="space-y-6">
         <div>
-          <h3 className="text-sm font-semibold mb-3 flex items-center gap-2 text-muted-foreground"><Landmark className="w-4 h-4" /> الموقف المالي والخزنة</h3>
+          <h3 className="text-sm font-semibold mb-3 flex items-center gap-2 text-muted-foreground"><Calendar className="w-4 h-4" /> النهارده</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
-            {kpis.financial.map((kpi, i) => renderKpiCard(kpi, i))}
+            {kpis.today.map((kpi, i) => renderKpiCard(kpi, i))}
           </div>
         </div>
 
         <div>
-          <h3 className="text-sm font-semibold mb-3 flex items-center gap-2 text-muted-foreground"><Receipt className="w-4 h-4" /> تفصيل المصروفات</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
-            {kpis.expenses.map((kpi, i) => renderKpiCard(kpi, i))}
-          </div>
-        </div>
-        
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div>
-            <h3 className="text-sm font-semibold mb-3 flex items-center gap-2 text-muted-foreground"><Wallet className="w-4 h-4" /> المديونيات والالتزامات</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4 h-[calc(100%-2rem)]">
-              {kpis.liabilities.map((kpi, i) => renderKpiCard(kpi, i))}
-            </div>
-          </div>
-          <div>
-            <h3 className="text-sm font-semibold mb-3 flex items-center gap-2 text-muted-foreground"><Package className="w-4 h-4" /> إحصائيات الشحنات</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-4 h-[calc(100%-2rem)]">
-              {kpis.shipments.map((kpi, i) => renderKpiCard(kpi, i))}
-            </div>
+          <h3 className="text-sm font-semibold mb-3 flex items-center gap-2 text-muted-foreground"><Landmark className="w-4 h-4" /> الفلوس</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+            {kpis.money.map((kpi, i) => renderKpiCard(kpi, i))}
           </div>
         </div>
       </div>

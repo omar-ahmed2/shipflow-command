@@ -55,8 +55,8 @@ const SellerFinancialsPage = () => {
         <Card className="border-none shadow-sm overflow-hidden group hover:shadow-md transition-all">
           <CardContent className="p-6 flex items-center justify-between bg-primary/5">
             <div className="text-right">
-              <p className="text-sm font-bold text-muted-foreground opacity-80">الرصيد القابل للسحب</p>
-              <p className="text-xs text-muted-foreground/70 mt-0.5">مستحقاتك غير المسددة: سعر الشحنات المسلمة − رسوم الشحن</p>
+              <p className="text-sm font-bold text-muted-foreground opacity-80">فلوسك اللي لسه ما استلمتهاش</p>
+              <p className="text-xs text-muted-foreground/70 mt-0.5">سعر الشحنات اللي اتسلمت ناقص رسوم الشحن، ولسه ما اتدفعتلك</p>
               <h3 className="text-3xl font-black text-primary mt-2 tracking-tight group-hover:scale-105 transition-transform origin-right">
                 {formatCurrency(Math.max(0, outstandingBalance))} <span className="text-xs">{t.egp}</span>
               </h3>
@@ -70,8 +70,8 @@ const SellerFinancialsPage = () => {
         <Card className="border-none shadow-sm overflow-hidden group hover:shadow-md transition-all">
           <CardContent className="p-6 flex items-center justify-between">
             <div className="text-right">
-              <p className="text-sm font-bold text-muted-foreground opacity-80">إجمالي الأرباح الصافية</p>
-              <p className="text-xs text-muted-foreground/70 mt-0.5">سعر الشحنات المسلمة − رسوم الشحن، ناقص رسوم المرتجعات</p>
+              <p className="text-sm font-bold text-muted-foreground opacity-80">كل اللي ليك من الشحنات</p>
+              <p className="text-xs text-muted-foreground/70 mt-0.5">سعر الشحنات اللي اتسلمت ناقص رسوم الشحن، ورسوم المرتجع عليك</p>
               <h3 className="text-2xl font-black mt-2 tracking-tight">
                 {formatCurrency(totalNetEarned)} <span className="text-xs">{t.egp}</span>
               </h3>
@@ -89,7 +89,8 @@ const SellerFinancialsPage = () => {
         <Card className="border-none shadow-sm overflow-hidden group hover:shadow-md transition-all sm:col-span-2 lg:col-span-1">
           <CardContent className="p-6 flex items-center justify-between">
             <div className="text-right">
-              <p className="text-sm font-bold text-muted-foreground opacity-80">إجمالي ما تم استلامه</p>
+              <p className="text-sm font-bold text-muted-foreground opacity-80">كل اللي استلمته لحد دلوقتي</p>
+              <p className="text-xs text-muted-foreground/70 mt-0.5">كل التسويات اللي اتدفعتلك</p>
               <h3 className="text-2xl font-black mt-2 tracking-tight">
                 {formatCurrency(totalSettled)} <span className="text-xs">{t.egp}</span>
               </h3>
