@@ -183,7 +183,7 @@ const DashboardPage: React.FC = () => {
 
   return (
     <motion.div variants={pageVariants} initial="initial" animate="animate" className="space-y-6">
-      {/* الكروت بنفس شكلها القديم: أيقونة صغيرة في الركن، الرقم، وبعده سطر وصف */}
+      {/* الكروت بنفس شكلها القديم، وكل قسم في صف لوحده */}
       <div className="space-y-6">
         <div>
           <h3 className="text-sm font-semibold mb-3 flex items-center gap-2 text-muted-foreground"><Landmark className="w-4 h-4" /> الموقف المالي</h3>
@@ -192,18 +192,17 @@ const DashboardPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div>
-            <h3 className="text-sm font-semibold mb-3 flex items-center gap-2 text-muted-foreground"><Wallet className="w-4 h-4" /> الالتزامات</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4 h-[calc(100%-2rem)]">
-              {kpis.liabilities.map((kpi, i) => renderKpiCard(kpi, i))}
-            </div>
+        <div>
+          <h3 className="text-sm font-semibold mb-3 flex items-center gap-2 text-muted-foreground"><Wallet className="w-4 h-4" /> الالتزامات</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
+            {kpis.liabilities.map((kpi, i) => renderKpiCard(kpi, i))}
           </div>
-          <div>
-            <h3 className="text-sm font-semibold mb-3 flex items-center gap-2 text-muted-foreground"><Package className="w-4 h-4" /> النهارده</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4 h-[calc(100%-2rem)]">
-              {kpis.today.map((kpi, i) => renderKpiCard(kpi, i))}
-            </div>
+        </div>
+
+        <div>
+          <h3 className="text-sm font-semibold mb-3 flex items-center gap-2 text-muted-foreground"><Package className="w-4 h-4" /> النهارده</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+            {kpis.today.map((kpi, i) => renderKpiCard(kpi, i))}
           </div>
         </div>
       </div>
