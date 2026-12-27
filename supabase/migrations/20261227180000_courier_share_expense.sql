@@ -218,7 +218,13 @@ select
      where cod_collected and status = 'delivered' and payment_type = 'COD'
        and not exists (select 1 from public.settlement_splits sp where sp.shipment_id = shipments.id)
        and not legacy_cash_settled) as custody_outstanding,
-  (select coalesce(sum(payable_unsettled), 0) from public.merchant_balance) as merchant_payable;
+  -- what the merchants are owed is the ledger, not the flags: everything they
+  -- earned minus everything actually paid to them
+  (select coalesce(sum(payable_total), 0) from public.merchant_balance)
+    - (select coalesce(sum(amount), 0) from public.settlements where seller_id is not null) as merchant_payable,
+  (select coalesce(sum(payable_total), 0) from public.merchant_balance) as merchant_earnings,
+  (select coalesce(sum(amount), 0) from public.settlements where seller_id is not null) as merchant_paid,
+  (select count(*) from public.sellers) as merchant_count;
 
 alter view public.finance_summary set (security_invoker = true);
 revoke all on public.finance_summary from anon;

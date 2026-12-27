@@ -12,7 +12,10 @@ import {
   Loader2, 
   MapPin, 
   Navigation,
-  Activity
+  Activity,
+  Package,
+  Store,
+  Receipt
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { 
@@ -59,6 +62,42 @@ const ChartTooltip = ({ active, payload, label }: any) => {
   );
 };
 
+
+/** One line of the company summary: the number, then exactly what it is. */
+const MoneyRow: React.FC<{ label: string; note?: string; value: string; strong?: boolean; sub?: boolean }> = ({ label, note, value, strong, sub }) => (
+  <div className={`flex items-start justify-between gap-4 py-2 ${sub ? 'ps-4 border-s border-border/50' : ''}`}>
+    <div className="min-w-0">
+      <p className={`text-sm ${strong ? 'font-bold text-foreground' : 'font-medium text-foreground/90'}`}>{label}</p>
+      {note && <p className="text-xs text-muted-foreground mt-0.5">{note}</p>}
+    </div>
+    <p className={`shrink-0 font-mono-nums ${strong ? 'text-lg font-black' : 'text-sm font-bold'}`} dir="ltr">{value}</p>
+  </div>
+);
+
+const SummaryBlock: React.FC<{ title: string; icon: any; children: React.ReactNode }> = ({ title, icon: Icon, children }) => (
+  <div className="admin-card p-5">
+    <h3 className="text-sm font-bold mb-3 flex items-center gap-2 pb-3 border-b border-border/50">
+      <Icon className="w-4 h-4 text-primary" /> {title}
+    </h3>
+    <div className="divide-y divide-border/40">{children}</div>
+  </div>
+);
+
+const SummaryCard: React.FC<{ label: string; note: string; value: number; tone: 'primary' | 'emerald' }> = ({ label, note, value, tone }) => (
+  <div className={`admin-card p-6 ${tone === 'emerald' ? 'bg-emerald-500/10' : 'bg-primary/10'}`}>
+    <p className={`text-sm font-bold ${tone === 'emerald' ? 'text-emerald-700' : 'text-primary'}`}>{label}</p>
+    <p className={`text-2xl font-black font-mono-nums mt-1 ${tone === 'emerald' ? 'text-emerald-600' : 'text-primary'}`} dir="ltr">
+      {formatCurrency(value)} <span className="text-xs">ج.م</span>
+    </p>
+    <p className="text-xs text-muted-foreground mt-1">{note}</p>
+  </div>
+);
+
+
+// Arabic month names with Latin digits, so every number on the page reads the
+// same way
+const AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+const weekLabel = (d: Date) => `${d.getDate()} ${AR_MONTHS[d.getMonth()]}`;
 const ReportsPage: React.FC = () => {
   const { t } = useTheme();
 
@@ -84,9 +123,10 @@ const ReportsPage: React.FC = () => {
       .slice(0, 6);
   }, [shipments]);
 
-  // Calculate Weekly Growth Data
+  // Each bar is named by its real date range, so a week with nothing in it
+  // reads as an empty week, not a broken chart
   const weeklyGrowthData = useMemo(() => {
-    const weeks = [3, 2, 1, 0].map(weekOffset => {
+    return [3, 2, 1, 0].map(weekOffset => {
       const start = startOfWeek(subWeeks(new Date(), weekOffset));
       const end = endOfWeek(subWeeks(new Date(), weekOffset));
       const count = shipments.filter(s => {
@@ -94,11 +134,10 @@ const ReportsPage: React.FC = () => {
         return isWithinInterval(d, { start, end });
       }).length;
       return {
-        name: `الأسبوع ${4 - weekOffset}`,
+        name: weekLabel(start) + ' – ' + weekLabel(end),
         count
       };
     });
-    return weeks;
   }, [shipments]);
 
   // Top Performing Couriers
@@ -159,48 +198,53 @@ const ReportsPage: React.FC = () => {
         <EmptyState title={t.noDataYet} />
       ) : (
         <>
-          {/* Financial Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="admin-card p-6 border-none bg-emerald-500/10 relative overflow-hidden group">
-              <div className="absolute -right-4 -bottom-4 w-24 h-24 bg-emerald-500/10 rounded-full blur-2xl group-hover:bg-emerald-500/20 transition-all" />
-              <div className="flex items-center gap-4">
-                <div className="p-3 bg-emerald-500/20 rounded-2xl text-emerald-600 shadow-sm shadow-emerald-500/20">
-                  <CircleDollarSign className="w-6 h-6" />
-                </div>
-                <div>
-                  <p className="text-sm text-emerald-700 font-bold">{money.feesEarned.label}</p>
-                  <p className="text-2xl font-black text-emerald-600 font-mono-nums">{formatCurrency(finance?.feesEarned ?? 0)} ج</p>
-                  <p className="text-xs text-emerald-700/70 mt-1">{money.feesEarned.note}</p>
-                </div>
-              </div>
+          {/* ملخص الشركة: الشحنات، مكسبك، المتاجر — بالترتيب ده */}
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <SummaryCard
+                label={money.totalVolume.label}
+                note={money.totalVolume.note}
+                value={(finance?.feesEarned ?? 0) + (finance?.merchantEarnings ?? 0)}
+                tone="primary"
+              />
+              <SummaryCard
+                label={money.merchantEarnings.label}
+                note={money.merchantEarnings.note}
+                value={finance?.merchantEarnings ?? 0}
+                tone="emerald"
+              />
             </div>
 
-            <div className="admin-card p-6 border-none bg-blue-500/10 relative overflow-hidden group">
-              <div className="absolute -right-4 -bottom-4 w-24 h-24 bg-blue-500/10 rounded-full blur-2xl group-hover:bg-blue-500/20 transition-all" />
-              <div className="flex items-center gap-4">
-                <div className="p-3 bg-blue-500/20 rounded-2xl text-blue-600 shadow-sm shadow-blue-500/20">
-                  <Wallet className="w-6 h-6" />
-                </div>
-                <div>
-                  <p className="text-sm text-blue-700 font-bold">{money.netProfit.label}</p>
-                  <p className="text-2xl font-black text-blue-600 font-mono-nums">{formatCurrency(finance?.netProfit ?? 0)} ج</p>
-                  <p className="text-xs text-blue-700/70 mt-1">{money.netProfit.note}</p>
-                </div>
-              </div>
-            </div>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <SummaryBlock title="الشحنات" icon={Package}>
+                <MoneyRow label={money.shipmentsTotal.label} note={money.shipmentsTotal.note} value={String(shipments.length)} />
+                <MoneyRow label={money.shipmentsDelivered.label} note={money.shipmentsDelivered.note} value={String(shipments.filter(s => s.status === 'delivered').length)} />
+                <MoneyRow label={money.shipmentsReturned.label} note={money.shipmentsReturned.note} value={String(shipments.filter(s => s.status === 'returned').length)} />
+                <MoneyRow label={money.shipmentsInTransit.label} note={money.shipmentsInTransit.note} value={String(shipments.filter(s => ['assigned', 'out_for_delivery'].includes(s.status)).length)} />
+                <MoneyRow label={money.shipmentsCancelled.label} note={money.shipmentsCancelled.note} value={String(shipments.filter(s => s.status === 'cancelled').length)} />
+                <MoneyRow label={money.cashCollected.label} note={money.cashCollected.note} value={formatCurrency(finance?.cashCollected ?? 0)} />
+                <MoneyRow label={money.paidOut.label} note={money.paidOut.note} value={formatCurrency(finance?.paidOut ?? 0)} />
+              </SummaryBlock>
 
-            <div className="admin-card p-6 border-none bg-primary/10 relative overflow-hidden group">
-              <div className="absolute -right-4 -bottom-4 w-24 h-24 bg-primary/10 rounded-full blur-2xl group-hover:bg-primary/20 transition-all" />
-              <div className="flex items-center gap-4">
-                <div className="p-3 bg-primary/20 rounded-2xl text-primary shadow-sm shadow-primary/20">
-                  <TrendingUp className="w-6 h-6" />
-                </div>
-                <div>
-                  <p className="text-sm text-primary-700 font-bold">{money.cashInHand.label}</p>
-                  <p className="text-2xl font-black text-primary font-mono-nums">{formatCurrency(finance?.cashInHand ?? 0)} ج</p>
-                  <p className="text-xs text-primary-700/70 mt-1">{money.cashInHand.note}</p>
-                </div>
-              </div>
+              <SummaryBlock title="مكسبك" icon={CircleDollarSign}>
+                <MoneyRow label={money.feesEarned.label} note={money.feesEarned.note} value={formatCurrency(finance?.feesEarned ?? 0)} strong />
+                <MoneyRow label={money.deliveryFees.label} note={money.deliveryFees.note} value={formatCurrency(finance?.deliveryFees ?? 0)} sub />
+                <MoneyRow label={money.returnFees.label} note={money.returnFees.note} value={formatCurrency(finance?.returnFees ?? 0)} sub />
+                <MoneyRow label={money.otherIncome.label} note={money.otherIncome.note} value={formatCurrency(finance?.otherIncome ?? 0)} sub />
+                <MoneyRow label={money.totalExpenses.label} note={money.totalExpenses.note} value={formatCurrency(finance?.totalExpenses ?? 0)} strong />
+                <MoneyRow label={money.courierShares.label} note={money.courierShares.note} value={formatCurrency(finance?.courierShares ?? 0)} sub />
+                <MoneyRow label={money.manualExpenses.label} note={money.manualExpenses.note} value={formatCurrency(finance?.manualExpenses ?? 0)} sub />
+                <MoneyRow label={money.netProfit.label} note={money.netProfit.note} value={formatCurrency(finance?.netProfit ?? 0)} strong />
+                <MoneyRow label={money.cashInHand.label} note={money.cashInHand.note} value={formatCurrency(finance?.cashInHand ?? 0)} strong />
+                <MoneyRow label={money.custodyOutstanding.label} note={money.custodyOutstanding.note} value={formatCurrency(finance?.custodyOutstanding ?? 0)} />
+              </SummaryBlock>
+
+              <SummaryBlock title="المتاجر" icon={Store}>
+                <MoneyRow label={money.merchantCount.label} note={money.merchantCount.note} value={String(finance?.merchantCount ?? 0)} />
+                <MoneyRow label={money.merchantEarnings.label} note={money.merchantEarnings.note} value={formatCurrency(finance?.merchantEarnings ?? 0)} strong />
+                <MoneyRow label={money.merchantPaid.label} note={money.merchantPaid.note} value={formatCurrency(finance?.merchantPaid ?? 0)} />
+                <MoneyRow label={money.merchantPayable.label} note={money.merchantPayable.note} value={formatCurrency(finance?.merchantPayable ?? 0)} strong />
+              </SummaryBlock>
             </div>
           </div>
 

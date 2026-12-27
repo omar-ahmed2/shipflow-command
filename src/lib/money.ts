@@ -6,15 +6,16 @@ import { api } from '@/lib/api';
  *
  * The numbers all come from the finance_summary view, so the dashboard, the
  * reports page, the settlements hub and the courier and merchant screens can
- * never disagree with each other. The words live here too: the same figure is
- * called the same thing on every screen, and every label says what it counts
- * and over what period.
+ * never disagree with each other. The words live here too, in the plain
+ * Egyptian Arabic Omar speaks: short, everyday, and the same on every screen
+ * for the same figure. Each figure carries one line saying exactly what it is.
  */
 
 export type FinanceSummary = {
   deliveryFees: number;
   returnFees: number;
   feesEarned: number;
+  otherIncome: number;
   manualExpenses: number;
   courierShares: number;
   totalExpenses: number;
@@ -24,66 +25,109 @@ export type FinanceSummary = {
   cashInHand: number;
   custodyOutstanding: number;
   merchantPayable: number;
+  merchantEarnings: number;
+  merchantPaid: number;
+  merchantCount: number;
 };
 
-export const SINCE_START = 'من بداية التشغيل';
+export const SINCE_START = 'من أول ما بدأت';
 
 export const money = {
+  // ---- اللي دخل
   feesEarned: {
-    label: 'رسوم الشحن المحصلة',
-    note: `رسوم كل شحنة مسلمة أو مرتجعة، ${SINCE_START}`,
+    label: 'فلوس الشحن اللي دخلت',
+    note: `رسوم الشحن على كل شحنة اتسلمت أو اترجعت، ${SINCE_START}`,
   },
   deliveryFees: {
-    label: 'رسوم الشحنات المسلمة',
-    note: `رسوم الشحن على الشحنات التي سُلمت فقط، ${SINCE_START}`,
+    label: 'رسوم الشحنات اللي اتسلمت',
+    note: 'رسوم الشحن على الشحنات اللي وصلت للعميل',
   },
   returnFees: {
-    label: 'رسوم الشحنات المرتجعة',
-    note: `رسوم الشحن المستحقة على المرتجعات، ${SINCE_START}`,
+    label: 'رسوم الشحنات اللي اترجعت',
+    note: 'رسوم الشحن على الشحنات اللي رجعت للتاجر',
+  },
+  otherIncome: {
+    label: 'أي دخل تاني',
+    note: 'مفيش دخل تاني مسجل لحد دلوقتي',
+  },
+
+  // ---- اللي اتصرف
+  totalExpenses: {
+    label: 'اللي اتصرف',
+    note: `حصص المناديب + المصروفات اللي انت كتبتها، ${SINCE_START}`,
   },
   courierShares: {
     label: 'حصص المناديب',
-    note: 'نصيب المندوب من النقد الذي حصّله، يُسجل تلقائياً مع كل تسوية',
+    note: 'نصيب المندوب من الفلوس اللي حصّلها، بتتسجل لوحدها مع كل تسوية',
   },
   manualExpenses: {
-    label: 'مصروفات مسجلة',
-    note: `المصروفات التي تُدخلها بنفسك في صفحة المصروفات، ${SINCE_START}`,
+    label: 'مصروفات كتبتها بنفسك',
+    note: 'المصروفات اللي انت دخلتها بنفسك',
   },
-  totalExpenses: {
-    label: 'إجمالي المصروفات',
-    note: `حصص المناديب + المصروفات المسجلة، ${SINCE_START}`,
-  },
+
+  // ---- النتيجة
   netProfit: {
-    label: 'صافي الربح',
-    note: `رسوم الشحن المحصلة − إجمالي المصروفات، ${SINCE_START}`,
+    label: 'مكسبك',
+    note: 'فلوس الشحن اللي دخلت ناقص اللي اتصرف',
   },
   cashInHand: {
-    label: 'النقد المتاح',
-    note: `المحصّل من العملاء − المسدد للمناديب والمتاجر، ${SINCE_START}`,
+    label: 'الكاش اللي في إيدك',
+    note: 'اللي خدته من العملاء ناقص اللي دفعته للمناديب والتجار',
   },
+
+  // ---- الكاش
   cashCollected: {
-    label: 'المحصّل من العملاء',
-    note: 'نقد الشحنات الدفع عند الاستلام التي استُلم مبلغها',
+    label: 'اللي خدته من العملاء',
+    note: 'كاش الشحنات اللي الدفع عند الاستلام واتحصل',
   },
   paidOut: {
-    label: 'المسدد للمناديب والمتاجر',
-    note: `إجمالي التسويات المنفذة، ${SINCE_START}`,
+    label: 'اللي دفعته للمناديب والتجار',
+    note: 'كل التسويات اللي اتعملت',
   },
   custodyOutstanding: {
-    label: 'نقد مع المناديب',
-    note: 'مبالغ حصّلها المندوب ولم تُسوَّ بعد',
+    label: 'فلوس لسه مع المناديب',
+    note: 'حصّلوا فلوس من العملاء ولسه ما ورّدوهاش',
   },
+
+  // ---- التجار
   merchantPayable: {
-    label: 'مستحقات المتاجر',
-    note: 'مستحق للمتاجر ولم يُسدد بعد',
+    label: 'فلوس لسه للتجار',
+    note: 'مستحقة للتجار ولسه ما اتدفعتش',
   },
+  merchantEarnings: {
+    label: 'فلوس التجار',
+    note: `اللي المفروض للمتاجر على الشحنات اللي اتسلمت، ${SINCE_START}`,
+  },
+  merchantPaid: {
+    label: 'اللي اتدفع للتجار',
+    note: 'كل التسويات اللي اتعملت مع المتاجر',
+  },
+  merchantCount: {
+    label: 'عدد التجار',
+    note: 'التجار المسجلين في السيستم',
+  },
+
+  // ---- الشغل كله
+  totalVolume: {
+    label: 'قيمة الشغل كله',
+    note: `فلوس الشحن + فلوس التجار، يعني كل اللي عدّى في الشركة، ${SINCE_START}`,
+  },
+
+  // ---- الشحنات
+  shipmentsTotal: { label: 'إجمالي الشحنات', note: 'كل الشحنات المسجلة في السيستم' },
+  shipmentsDelivered: { label: 'اتسلمت', note: 'شحنات وصلت للعميل' },
+  shipmentsReturned: { label: 'اترجعت', note: 'شحنات رجعت للتاجر' },
+  shipmentsInTransit: { label: 'في الطريق', note: 'مع المناديب، لسه ما اتسلمتش' },
+  shipmentsCancelled: { label: 'اتلغت', note: 'شحنات اتلغت قبل التسليم' },
+
+  // ---- التسويات
   courierShareThisSettlement: {
     label: 'حصة المندوب',
-    note: 'يخصمها المندوب من النقد قبل التسليم، وتُسجل مصروفاً',
+    note: 'بيخصمها من الفلوس قبل ما يورد، وبتتسجل مصروف',
   },
   merchantNetThisSettlement: {
-    label: 'صافي المستحق للمتجر',
-    note: 'سعر الشحنات المسلمة − رسوم الشحن، ناقص رسوم المرتجعات',
+    label: 'اللي هياخده التاجر',
+    note: 'سعر الشحنات اللي اتسلمت ناقص رسوم الشحن، ورسوم المرتجع عليه',
   },
 } as const;
 

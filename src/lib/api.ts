@@ -392,6 +392,10 @@ export const api = {
         cashInHand: n(data.cash_in_hand),
         custodyOutstanding: n(data.custody_outstanding),
         merchantPayable: n(data.merchant_payable),
+        merchantEarnings: n(data.merchant_earnings),
+        merchantPaid: n(data.merchant_paid),
+        merchantCount: n(data.merchant_count),
+        otherIncome: 0,
       };
     },
   },
