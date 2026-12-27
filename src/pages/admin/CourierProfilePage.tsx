@@ -94,9 +94,15 @@ const CourierProfilePage: React.FC = () => {
 
     const handleDelete = async () => {
         try {
-            await api.users.delete(courier.userId); // This cascades to couriers table
+            const w = await api.users.workCounts(courier.userId);
+            const total = w.created + w.asSeller + w.asCourier + w.settled;
+            if (total > 0) {
+                toast.error(`مش هينفع أحذف ${label}: عليه ${w.created + w.asSeller + w.asCourier} شحنة و${w.settled} تسوية. وقفه بدل ما تمسحه.`);
+                return;
+            }
+            await api.users.delete(courier.userId);
             queryClient.invalidateQueries({ queryKey: ['couriers'] });
-            toast.success('تم حذف المندوب وكل بياناته بنجاح');
+            toast.success('اتحذف حساب المندوب، والشغل القديم فضل مسجل');
             navigate('/couriers');
         } catch (err) {
             toast.error('حدث خطأ أثناء محاولة الحذف');

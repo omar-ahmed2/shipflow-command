@@ -105,9 +105,16 @@ const SellerProfilePage: React.FC = () => {
 
     const handleDelete = async () => {
         try {
-            await api.users.delete(seller.userId); // This cascades to sellers table
+            // مينفعش نحذف حساب ليه شحنات أو تسويات: الشغل والفلوس تفضل مسجلة
+            const w = await api.users.workCounts(seller.userId);
+            const total = w.created + w.asSeller + w.asCourier + w.settled;
+            if (total > 0) {
+                toast.error(`مش هينفع أحذف ${label}: عليه ${w.created + w.asSeller + w.asCourier} شحنة و${w.settled} تسوية. وقّفه بدل ما تمسحه.`);
+                return;
+            }
+            await api.users.delete(seller.userId);
             queryClient.invalidateQueries({ queryKey: ['sellers'] });
-            toast.success('تم حذف المتجر وكل بياناته بنجاح');
+            toast.success('اتحذف حساب المتجر، والشغل القديم فضل مسجل');
             navigate('/sellers');
         } catch (err) {
             toast.error('حدث خطأ أثناء محاولة الحذف');

@@ -172,9 +172,13 @@ const ShipmentDetailsPage: React.FC = () => {
     }
   };
 
-  const copyCode = () => {
-    navigator.clipboard.writeText(shipment.verificationCode || '');
-    toast.success(t.copied);
+  const copyCode = async () => {
+    try {
+      await navigator.clipboard.writeText(shipment.verificationCode || '');
+      toast.success(t.copied);
+    } catch {
+      toast.error('المتصفح منع النسخ، اكتب الكود بإيدك: ' + (shipment.verificationCode || ''));
+    }
   };
 
   const handlePrintLabel = () => {

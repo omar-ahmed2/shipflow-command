@@ -25,6 +25,7 @@ import { motion } from 'framer-motion';
 import { pageVariants, cardVariants } from '@/animations/variants';
 import { useNavigate } from 'react-router-dom';
 import { SettleCourierDialog } from '@/components/admin/SettleCourierDialog';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { money } from '@/lib/money';
 
 const SettlementsPage: React.FC = () => {
@@ -35,6 +36,7 @@ const SettlementsPage: React.FC = () => {
     const [search, setSearch] = useState('');
     const [isSettling, setIsSettling] = useState<string | null>(null);
     const [settleTarget, setSettleTarget] = useState<any | null>(null);
+    const [sellerConfirm, setSellerConfirm] = useState<any | null>(null);
 
     // Queries
     const { data: couriers = [], isLoading: couriersLoading } = useQuery<any[]>({ queryKey: ['couriers'], queryFn: () => api.couriers.getAll() });
@@ -293,7 +295,7 @@ const SettlementsPage: React.FC = () => {
 
                                         <Button 
                                             variant={s.pendingAmount >= 0 ? "secondary" : "destructive"}
-                                            onClick={() => handleSellerSettle(s)}
+                                            onClick={() => setSellerConfirm(s)}
                                             disabled={(s.pendingAmount === 0 && s.pendingSettlements.length === 0) || isSettling === s.id}
                                             className={`w-full rounded-xl gap-2 font-bold ${s.pendingAmount >= 0 ? 'bg-emerald-600 text-white hover:bg-emerald-700' : ''}`}
                                         >
@@ -307,6 +309,15 @@ const SettlementsPage: React.FC = () => {
                     </div>
                 </TabsContent>
             </Tabs>
+
+            <ConfirmDialog
+                open={!!sellerConfirm}
+                onOpenChange={() => setSellerConfirm(null)}
+                variant={sellerConfirm && sellerConfirm.pendingAmount < 0 ? 'danger' : 'default'}
+                title={sellerConfirm && sellerConfirm.pendingAmount < 0 ? 'تحصيل اللي على التاجر' : 'تسوية الأرباح للتاجر'}
+                description={sellerConfirm ? `هتتسجل تسوية لـ ${sellerConfirm.storeName}: ${sellerConfirm.pendingShipments?.length || 0} شحنة، والمبلغ ${formatCurrency(Math.abs(sellerConfirm.pendingAmount))} ج.م. التسوية مفيش رجوع فيها من الشاشة.` : ''}
+                onConfirm={() => { const target = sellerConfirm; setSellerConfirm(null); if (target) handleSellerSettle(target); }}
+            />
 
             <SettleCourierDialog
                 open={!!settleTarget}
