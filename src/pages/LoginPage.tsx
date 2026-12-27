@@ -78,7 +78,7 @@ const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background p-4 relative"
+    <div className="min-h-svh flex items-center justify-center bg-background p-4 relative"
       style={{
         background: 'linear-gradient(135deg, hsl(var(--background)) 0%, hsl(var(--muted)) 50%, hsl(var(--background)) 100%)'
       }}

@@ -46,7 +46,7 @@ const CourierLayout: React.FC = () => {
   const handleLogout = () => { logout(); navigate('/login'); };
 
   return (
-    <div className="min-h-screen flex flex-col bg-background pb-20">
+    <div className="min-h-svh flex flex-col bg-background pb-20">
       {/* Topbar */}
       <header className="h-16 border-b bg-card/80 backdrop-blur-md flex items-center justify-between px-4 sticky top-0 z-30 shadow-sm">
         <div className="flex flex-col">

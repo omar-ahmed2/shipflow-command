@@ -74,7 +74,7 @@ const AdminLayout: React.FC = () => {
   const handleLogout = () => { logout(); navigate('/login'); };
 
   return (
-    <div className="min-h-screen flex bg-background" dir="rtl">
+    <div className="min-h-svh flex bg-background" dir="rtl">
       {/* Mobile Backdrop */}
       {sidebarOpen && (
         <div 

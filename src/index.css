@@ -120,6 +120,11 @@
 }
 
 @layer base {
+  /* keep one focus ring, from the design token, across browsers */
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
   * {
     @apply border-border;
   }
