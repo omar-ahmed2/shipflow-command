@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { useTheme } from '@/context/ThemeContext';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
+import { useFinanceSummary, money } from '@/lib/money';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { 
   Download, 
@@ -113,22 +114,7 @@ const ReportsPage: React.FC = () => {
     }).sort((a, b) => b.delivered - a.delivered).slice(0, 5);
   }, [couriers, shipments]);
 
-  const financialStats = useMemo(() => {
-    const companyProfit = shipments.filter(s => s.status === 'delivered').reduce((sum, s) => sum + (s.shippingFee || 0), 0);
-    
-    // Align with Settlements logic: Delivered price - Returned shipping fees
-    const sellersProfit = shipments.reduce((sum, sh) => {
-        if (sh.status === 'delivered') return sum + sh.price;
-        if (sh.status === 'returned') return sum - (sh.shippingFee || 0);
-        return sum;
-    }, 0);
-
-    return {
-        companyProfit,
-        sellersProfit,
-        totalVolume: companyProfit + sellersProfit
-    };
-  }, [shipments]);
+  const { data: finance } = useFinanceSummary();
 
   const exportCSV = () => {
     const headers = ['Tracking,Customer,City,Governorate,Price,Status,Date'];
@@ -182,8 +168,9 @@ const ReportsPage: React.FC = () => {
                   <CircleDollarSign className="w-6 h-6" />
                 </div>
                 <div>
-                  <p className="text-sm text-emerald-700 font-bold">أرباح شركة الشحن</p>
-                  <p className="text-2xl font-black text-emerald-600 font-mono-nums">{formatCurrency(financialStats.companyProfit)} ج</p>
+                  <p className="text-sm text-emerald-700 font-bold">{money.feesEarned.label}</p>
+                  <p className="text-2xl font-black text-emerald-600 font-mono-nums">{formatCurrency(finance?.feesEarned ?? 0)} ج</p>
+                  <p className="text-xs text-emerald-700/70 mt-1">{money.feesEarned.note}</p>
                 </div>
               </div>
             </div>
@@ -195,8 +182,9 @@ const ReportsPage: React.FC = () => {
                   <Wallet className="w-6 h-6" />
                 </div>
                 <div>
-                  <p className="text-sm text-blue-700 font-bold">إجمالي أرباح المتاجر</p>
-                  <p className="text-2xl font-black text-blue-600 font-mono-nums">{formatCurrency(financialStats.sellersProfit)} ج</p>
+                  <p className="text-sm text-blue-700 font-bold">{money.netProfit.label}</p>
+                  <p className="text-2xl font-black text-blue-600 font-mono-nums">{formatCurrency(finance?.netProfit ?? 0)} ج</p>
+                  <p className="text-xs text-blue-700/70 mt-1">{money.netProfit.note}</p>
                 </div>
               </div>
             </div>
@@ -208,8 +196,9 @@ const ReportsPage: React.FC = () => {
                   <TrendingUp className="w-6 h-6" />
                 </div>
                 <div>
-                  <p className="text-sm text-primary-700 font-bold">حجم التداول الكلي</p>
-                  <p className="text-2xl font-black text-primary font-mono-nums">{formatCurrency(financialStats.totalVolume)} ج</p>
+                  <p className="text-sm text-primary-700 font-bold">{money.cashInHand.label}</p>
+                  <p className="text-2xl font-black text-primary font-mono-nums">{formatCurrency(finance?.cashInHand ?? 0)} ج</p>
+                  <p className="text-xs text-primary-700/70 mt-1">{money.cashInHand.note}</p>
                 </div>
               </div>
             </div>
@@ -297,9 +286,18 @@ const ReportsPage: React.FC = () => {
               </div>
               <div className="h-[300px] w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={topCouriersData} layout="vertical" margin={{ top: 5, right: 30, left: 40, bottom: 5 }}>
+                  <BarChart data={topCouriersData} layout="vertical" margin={{ top: 5, right: 12, left: 8, bottom: 5 }}>
                     <XAxis type="number" hide />
-                    <YAxis type="category" dataKey="name" axisLine={false} tickLine={false} tick={{ fontSize: 12, fontWeight: 'bold' }} />
+                    <YAxis
+                      type="category"
+                      dataKey="name"
+                      width={110}
+                      orientation="right"
+                      axisLine={false}
+                      tickLine={false}
+                      tick={{ fontSize: 12, fontWeight: 'bold' }}
+                      tickFormatter={(v: string) => (v && v.length > 14 ? v.slice(0, 14) + '…' : v)}
+                    />
                     <Tooltip content={<ChartTooltip />} cursor={{ fill: 'transparent' }} />
                     <Bar dataKey="delivered" name="تم تسليمه" radius={[0, 8, 8, 0]} maxBarSize={30}>
                       {topCouriersData.map((entry, index) => (

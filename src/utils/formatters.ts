@@ -11,7 +11,8 @@ export const formatDateTime = (date: string, lang: string = 'ar'): string => {
 };
 
 export const formatCurrency = (amount: number): string => {
-  return amount.toLocaleString('ar-EG');
+  // Latin digits everywhere: one number, one way of writing it
+  return amount.toLocaleString('en-US', { maximumFractionDigits: 2 });
 };
 
 export const isToday = (date: string): boolean => {

@@ -27,7 +27,7 @@ const SellerDashboardPage = () => {
   };
 
   const statCards = [
-    { title: "إجمالي الأرباح المتوقعة", value: formatCurrency(stats.revenue) + " " + t.egp, icon: CircleDollarSign, color: "text-emerald-500", bg: "bg-emerald-500/10" },
+    { title: "إجمالي الأرباح المتوقعة", note: "سعر الشحنات المسلمة − رسوم الشحن، ناقص رسوم المرتجعات", value: formatCurrency(stats.revenue) + " " + t.egp, icon: CircleDollarSign, color: "text-emerald-500", bg: "bg-emerald-500/10" },
     { title: "إجمالي الشحنات", value: stats.total, icon: Package, color: "text-blue-500", bg: "bg-blue-500/10" },
     { title: "جاري التوصيل", value: stats.inTransit, icon: Truck, color: "text-amber-500", bg: "bg-amber-500/10" },
     { title: "تم التوصيل", value: stats.delivered, icon: CheckCircle, color: "text-green-500", bg: "bg-green-500/10" },

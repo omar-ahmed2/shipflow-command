@@ -362,6 +362,39 @@ export const api = {
       return withRetry(fn);
     }
   },
+  finance: {
+    settleCourier: async (courierId: string, shipmentIds: string[], companyShare: number, courierShare: number) => {
+      const { data, error } = await (supabase as any).rpc('settle_courier', {
+        p_courier_id: courierId,
+        p_shipment_ids: shipmentIds,
+        p_default_company_share: companyShare,
+        p_default_courier_share: courierShare,
+        p_overrides: [],
+      });
+      if (error) throw error;
+      return data as any;
+    },
+    // every money number in the app comes from this one view
+    summary: async () => {
+      const { data, error } = await (supabase as any).from('finance_summary').select('*').single();
+      if (error) throw error;
+      const n = (v: any) => Number(v ?? 0);
+      return {
+        deliveryFees: n(data.delivery_fees),
+        returnFees: n(data.return_fees),
+        feesEarned: n(data.gross_profit),
+        manualExpenses: n(data.manual_expenses),
+        courierShares: n(data.courier_shares),
+        totalExpenses: n(data.expenses),
+        netProfit: n(data.net_profit),
+        cashCollected: n(data.cash_collected),
+        paidOut: n(data.paid_out),
+        cashInHand: n(data.cash_in_hand),
+        custodyOutstanding: n(data.custody_outstanding),
+        merchantPayable: n(data.merchant_payable),
+      };
+    },
+  },
   settlements: {
     getAll: async () => {
       const { data, error } = await supabase.from('settlements').select('*, users!settlements_admin_id_fkey(name)').order('date', { ascending: false });

@@ -3,6 +3,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
+import { money } from '@/lib/money';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { Wallet, CheckCircle, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -58,14 +59,16 @@ const CourierCODPage: React.FC = () => {
             <Wallet className="w-4 h-4" style={{ color: 'hsl(var(--primary))' }} />
           </div>
           <p className="text-xl font-bold font-mono-nums"><CountUp end={expected} duration={1.2} separator="," /></p>
-          <p className="text-xs text-muted-foreground">{t.expectedAmount}</p>
+          <p className="text-xs text-muted-foreground">{money.cashCollected.label}</p>
+          <p className="text-xs text-muted-foreground/70">مجموع نقد الشحنات المسلمة، دفع عند الاستلام</p>
         </motion.div>
         <motion.div custom={1} variants={cardVariants} initial="initial" animate="animate" className="courier-card p-4 text-right">
           <div className="w-9 h-9 rounded-xl flex items-center justify-center mb-2 mx-0 ms-auto" style={{ background: 'rgba(16,185,129,0.15)' }}>
             <CheckCircle className="w-4 h-4" style={{ color: '#10B981' }} />
           </div>
           <p className="text-xl font-bold font-mono-nums"><CountUp end={collected} duration={1.2} separator="," /></p>
-          <p className="text-xs text-muted-foreground">{t.collectedAmount}</p>
+          <p className="text-xs text-muted-foreground">ما أكدت تحصيله</p>
+          <p className="text-xs text-muted-foreground/70">الشحنات التي أكدت استلام نقدها من العميل</p>
         </motion.div>
       </div>
 

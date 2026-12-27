@@ -3,9 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import { useTheme } from '@/context/ThemeContext';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
+import { useFinanceSummary, money } from '@/lib/money';
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { EmptyState } from '@/components/shared/EmptyState';
-import { Package, Calendar, Truck, CheckCircle, Wallet, Plus, CircleDollarSign, Landmark, Loader2 } from 'lucide-react';
+import { Package, Calendar, Truck, CheckCircle, Wallet, Plus, CircleDollarSign, Landmark, Loader2, TrendingUp, Receipt } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { AreaChart, Area, PieChart, Pie, Cell, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid, Legend } from 'recharts';
 import { formatCurrency, formatDate, isToday } from '@/utils/formatters';
@@ -43,8 +44,9 @@ const DashboardPage: React.FC = () => {
   const { data: shipments = [], isLoading: shipLoading } = useQuery<any[]>({ queryKey: ['shipments'], queryFn: () => api.shipments.getAll() });
   const { data: couriers = [], isLoading: courierLoading } = useQuery<any[]>({ queryKey: ['couriers'], queryFn: () => api.couriers.getAll() });
   const { data: settlements = [], isLoading: settlementLoading } = useQuery<any[]>({ queryKey: ['settlements'], queryFn: api.settlements.getAll });
+  const { data: finance, isLoading: financeLoading } = useFinanceSummary();
 
-  const isLoading = shipLoading || courierLoading || settlementLoading;
+  const isLoading = shipLoading || courierLoading || settlementLoading || financeLoading;
 
   // Memoized Calculations
   const stats = useMemo(() => {
@@ -94,20 +96,28 @@ const DashboardPage: React.FC = () => {
     return { todayShipments, onWay, deliveredAll, codAmount, netSafeBalance, shippingCompanyProfit, sellersProfit, returnFees };
   }, [shipments, settlements]);
 
+  const f = finance;
   const kpis = {
+    // every figure below is read from finance_summary, and every label says
+    // what it counts and over what period
     financial: [
-      { icon: Landmark, label: 'رصيد الخزنة المتاح', value: stats.netSafeBalance, color: '#059669', isAmount: true, description: 'السيولة الفعلية المستلمة (أرباح الشركة)' },
-      { icon: CircleDollarSign, label: 'أرباح التسليمات (صافي)', value: stats.shippingCompanyProfit, color: '#10B981', isAmount: true, description: 'رسوم الشحن من الشحنات المسلمة فقط' },
-      { icon: Package, label: 'إيرادات المرتجعات', value: stats.returnFees, color: '#F87171', isAmount: true, description: 'رسوم شحن مستحقة عن المرتجعات' },
+      { icon: CircleDollarSign, label: money.feesEarned.label, value: f?.feesEarned ?? 0, color: '#10B981', isAmount: true, description: money.feesEarned.note },
+      { icon: Wallet, label: money.totalExpenses.label, value: f?.totalExpenses ?? 0, color: '#F87171', isAmount: true, description: money.totalExpenses.note },
+      { icon: TrendingUp, label: money.netProfit.label, value: f?.netProfit ?? 0, color: '#4F8EF7', isAmount: true, description: money.netProfit.note },
+      { icon: Landmark, label: money.cashInHand.label, value: f?.cashInHand ?? 0, color: '#059669', isAmount: true, description: money.cashInHand.note },
+    ],
+    expenses: [
+      { icon: Truck, label: money.courierShares.label, value: f?.courierShares ?? 0, color: '#8B5CF6', isAmount: true, description: money.courierShares.note },
+      { icon: Receipt, label: money.manualExpenses.label, value: f?.manualExpenses ?? 0, color: '#F59E0B', isAmount: true, description: money.manualExpenses.note },
     ],
     liabilities: [
-      { icon: Wallet, label: 'المديونية (عند المناديب)', value: stats.codAmount, color: '#A78BFA', isAmount: true, description: 'أموال يجب تحصيلها من المناديب' },
-      { icon: Landmark, label: 'مستحقات المتاجر (غير مسددة)', value: stats.sellersProfit, color: '#06B6D4', isAmount: true, description: 'أموال يجب تسديدها للتجار' },
+      { icon: Wallet, label: money.custodyOutstanding.label, value: f?.custodyOutstanding ?? 0, color: '#A78BFA', isAmount: true, description: money.custodyOutstanding.note },
+      { icon: Landmark, label: money.merchantPayable.label, value: f?.merchantPayable ?? 0, color: '#06B6D4', isAmount: true, description: money.merchantPayable.note },
     ],
     shipments: [
-      { icon: Package, label: t.totalShipments, value: shipments.length, color: '#4F8EF7', isAmount: false },
-      { icon: CheckCircle, label: t.delivered, value: stats.deliveredAll.length, color: '#10B981', isAmount: false },
-      { icon: Truck, label: t.onTheWay, value: stats.onWay.length, color: '#F59E0B', isAmount: false, pulse: true },
+      { icon: Package, label: t.totalShipments, value: shipments.length, color: '#4F8EF7', isAmount: false, description: 'كل الشحنات المسجلة في النظام' },
+      { icon: CheckCircle, label: t.delivered, value: stats.deliveredAll.length, color: '#10B981', isAmount: false, description: 'شحنات سُلمت للعميل' },
+      { icon: Truck, label: t.onTheWay, value: stats.onWay.length, color: '#F59E0B', isAmount: false, pulse: true, description: 'مع المناديب الآن، لم تُسلم بعد' },
     ]
   };
 
@@ -175,8 +185,15 @@ const DashboardPage: React.FC = () => {
       <div className="space-y-6">
         <div>
           <h3 className="text-sm font-semibold mb-3 flex items-center gap-2 text-muted-foreground"><Landmark className="w-4 h-4" /> الموقف المالي والخزنة</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
             {kpis.financial.map((kpi, i) => renderKpiCard(kpi, i))}
+          </div>
+        </div>
+
+        <div>
+          <h3 className="text-sm font-semibold mb-3 flex items-center gap-2 text-muted-foreground"><Receipt className="w-4 h-4" /> تفصيل المصروفات</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
+            {kpis.expenses.map((kpi, i) => renderKpiCard(kpi, i))}
           </div>
         </div>
         

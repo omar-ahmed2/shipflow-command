@@ -56,6 +56,7 @@ const SellerFinancialsPage = () => {
           <CardContent className="p-6 flex items-center justify-between bg-primary/5">
             <div className="text-right">
               <p className="text-sm font-bold text-muted-foreground opacity-80">الرصيد القابل للسحب</p>
+              <p className="text-xs text-muted-foreground/70 mt-0.5">مستحقاتك غير المسددة: سعر الشحنات المسلمة − رسوم الشحن</p>
               <h3 className="text-3xl font-black text-primary mt-2 tracking-tight group-hover:scale-105 transition-transform origin-right">
                 {formatCurrency(Math.max(0, outstandingBalance))} <span className="text-xs">{t.egp}</span>
               </h3>
@@ -70,6 +71,7 @@ const SellerFinancialsPage = () => {
           <CardContent className="p-6 flex items-center justify-between">
             <div className="text-right">
               <p className="text-sm font-bold text-muted-foreground opacity-80">إجمالي الأرباح الصافية</p>
+              <p className="text-xs text-muted-foreground/70 mt-0.5">سعر الشحنات المسلمة − رسوم الشحن، ناقص رسوم المرتجعات</p>
               <h3 className="text-2xl font-black mt-2 tracking-tight">
                 {formatCurrency(totalNetEarned)} <span className="text-xs">{t.egp}</span>
               </h3>

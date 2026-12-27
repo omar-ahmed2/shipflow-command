@@ -24,6 +24,8 @@ import { toast } from 'sonner';
 import { motion } from 'framer-motion';
 import { pageVariants, cardVariants } from '@/animations/variants';
 import { useNavigate } from 'react-router-dom';
+import { SettleCourierDialog } from '@/components/admin/SettleCourierDialog';
+import { money } from '@/lib/money';
 
 const SettlementsPage: React.FC = () => {
     const { t } = useTheme();
@@ -32,6 +34,7 @@ const SettlementsPage: React.FC = () => {
     const queryClient = useQueryClient();
     const [search, setSearch] = useState('');
     const [isSettling, setIsSettling] = useState<string | null>(null);
+    const [settleTarget, setSettleTarget] = useState<any | null>(null);
 
     // Queries
     const { data: couriers = [], isLoading: couriersLoading } = useQuery<any[]>({ queryKey: ['couriers'], queryFn: () => api.couriers.getAll() });
@@ -113,31 +116,9 @@ const SettlementsPage: React.FC = () => {
         .sort((a, b) => b.pendingAmount - a.pendingAmount);
     }, [sellers, shipments, search]);
 
-    const handleCourierSettle = async (courier: any) => {
+    const handleCourierSettle = (courier: any) => {
         if (courier.pendingAmount <= 0) return toast.info("لا توجد نقدية للتوريد حالياً.");
-        setIsSettling(courier.id);
-
-        try {
-            const shipmentIds = courier.pendingShipments.map((s: Shipment) => s.id);
-            await api.shipments.bulkUpdate(shipmentIds, { codCollected: true, updatedAt: now() });
-
-            await api.settlements.create({
-                courierId: courier.id,
-                amount: courier.pendingAmount,
-                shipmentCount: courier.pendingShipments.length,
-                date: now(),
-                adminId: user?.id || 'admin',
-                adminName: user?.name || 'Admin'
-            });
-
-            toast.success(`تم استلام ${formatCurrency(courier.pendingAmount)} ج من ${courier.name}`);
-            queryClient.invalidateQueries({ queryKey: ['shipments'] });
-            queryClient.invalidateQueries({ queryKey: ['settlements'] });
-        } catch (error) {
-            toast.error('حدث خطأ أثناء التوريد');
-        } finally {
-            setIsSettling(null);
-        }
+        setSettleTarget(courier);
     };
 
     const handleSellerSettle = async (seller: any) => {
@@ -228,7 +209,7 @@ const SettlementsPage: React.FC = () => {
                                         <div className="flex justify-between items-center p-3 bg-orange-500/5 rounded-xl border border-orange-500/10">
                                             <div className="flex items-center gap-2">
                                                 <Wallet className="w-4 h-4 text-orange-600" />
-                                                <span className="text-xs font-bold text-orange-600 uppercase">نقدية جاهزة</span>
+                                                <span className="text-xs font-bold text-orange-600 uppercase">{money.custodyOutstanding.label}</span>
                                             </div>
                                             <span className="text-xl font-black font-mono-nums text-orange-600">
                                                 {formatCurrency(c.pendingAmount)}
@@ -237,11 +218,11 @@ const SettlementsPage: React.FC = () => {
                                         
                                         <div className="grid grid-cols-2 gap-3">
                                             <div className="text-center p-2 rounded-lg bg-muted/30">
-                                                <p className="text-xs text-muted-foreground mb-1">بضاعة بالطريق</p>
+                                                <p className="text-xs text-muted-foreground mb-1">نقد مع المندوب في شحنات بالطريق</p>
                                                 <p className="font-bold font-mono-nums text-sm">{formatCurrency(c.transitAmount)}</p>
                                             </div>
                                             <div className="text-center p-2 rounded-lg bg-muted/30">
-                                                <p className="text-xs text-muted-foreground mb-1">إجمالي العهدة</p>
+                                                <p className="text-xs text-muted-foreground mb-1">إجمالي النقد مع المندوب</p>
                                                 <p className="font-bold font-mono-nums text-sm">{formatCurrency(c.totalCustody)}</p>
                                             </div>
                                         </div>
@@ -312,6 +293,22 @@ const SettlementsPage: React.FC = () => {
                     </div>
                 </TabsContent>
             </Tabs>
+
+            <SettleCourierDialog
+                open={!!settleTarget}
+                courierId={settleTarget?.id || ''}
+                courierName={settleTarget?.name || ''}
+                shipments={(settleTarget?.pendingShipments || []).map((sh: Shipment) => ({
+                    id: sh.id, trackingId: sh.trackingId, price: sh.price, shippingFee: sh.shippingFee,
+                }))}
+                onClose={() => setSettleTarget(null)}
+                onDone={() => {
+                    queryClient.invalidateQueries({ queryKey: ['shipments'] });
+                    queryClient.invalidateQueries({ queryKey: ['settlements'] });
+                    queryClient.invalidateQueries({ queryKey: ['finance-summary'] });
+                    toast.success('تمت التسوية وسُجلت حصة المندوب مصروفاً');
+                }}
+            />
         </motion.div>
     );
 };
