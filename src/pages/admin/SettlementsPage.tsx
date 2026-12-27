@@ -40,13 +40,17 @@ const SettlementsPage: React.FC = () => {
     const { data: couriers = [], isLoading: couriersLoading } = useQuery<any[]>({ queryKey: ['couriers'], queryFn: () => api.couriers.getAll() });
     const { data: sellers = [], isLoading: sellersLoading } = useQuery<any[]>({ queryKey: ['sellers'], queryFn: () => api.sellers.getAll() });
     const { data: shipments = [], isLoading: shipmentsLoading } = useQuery<any[]>({ queryKey: ['shipments'], queryFn: () => api.shipments.getAll() });
+    // اللي لسه مع المناديب، من الداتابيز بنفس تعريف التسوية
+    const { data: custodyRows = [] } = useQuery<any[]>({ queryKey: ['custody-pending'], queryFn: () => api.finance.custodyPending() });
 
     // Courier Stats Calculation
     const courierData = useMemo(() => {
         const mapped = couriers.map(c => {
             const cs = shipments.filter(s => s.courierId === c.id);
-            const pendingShipments = cs.filter(s => s.status === 'delivered' && s.paymentType === 'COD' && !s.codCollected);
-            const pendingAmount = pendingShipments.reduce((sum, s) => sum + s.price + (s.shippingFee || 0), 0);
+            const pendingShipments = custodyRows.filter((r: any) => r.courierId === c.id)
+                .map((r: any) => ({ id: r.id, trackingId: r.trackingId, price: r.price, shippingFee: r.shippingFee }));
+            const pendingAmount = custodyRows.filter((r: any) => r.courierId === c.id)
+                .reduce((sum: number, r: any) => sum + r.cash, 0);
             const transitAmount = cs.filter(s => ['assigned', 'out_for_delivery'].includes(s.status) && s.paymentType === 'COD').reduce((sum, s) => sum + s.price + (s.shippingFee || 0), 0);
             
             return {
@@ -60,10 +64,11 @@ const SettlementsPage: React.FC = () => {
         });
 
         // Add a virtual courier for unassigned shipments if they have funds
-        const unassignedShipments = shipments.filter(s => !s.courierId && s.paymentType === 'COD' && !s.codCollected);
-        const unassignedPending = unassignedShipments.filter(s => s.status === 'delivered');
-        const unassignedPendingAmount = unassignedPending.reduce((sum, s) => sum + s.price + (s.shippingFee || 0), 0);
-        const unassignedTransitAmount = unassignedShipments.filter(s => ['assigned', 'out_for_delivery'].includes(s.status)).reduce((sum, s) => sum + s.price + (s.shippingFee || 0), 0);
+        const unassignedShipments = custodyRows.filter((r: any) => !r.courierId)
+            .map((r: any) => ({ id: r.id, trackingId: r.trackingId, price: r.price, shippingFee: r.shippingFee, cash: r.cash, status: 'delivered', courierId: null }));
+        const unassignedPending = unassignedShipments;
+        const unassignedPendingAmount = unassignedPending.reduce((sum: number, s: any) => sum + s.cash, 0);
+        const unassignedTransitAmount = 0;
 
         if (unassignedPendingAmount > 0 || unassignedTransitAmount > 0) {
             mapped.push({
@@ -85,7 +90,7 @@ const SettlementsPage: React.FC = () => {
 
         return mapped.filter(c => !search || c.name.toLowerCase().includes(search.toLowerCase()))
         .sort((a, b) => b.pendingAmount - a.pendingAmount);
-    }, [couriers, shipments, search]);
+    }, [couriers, shipments, custodyRows, search]);
 
     // Seller Stats Calculation
     const sellerData = useMemo(() => {

@@ -416,6 +416,26 @@ export const api = {
       if (error) throw error;
       return Number(data?.cash_outstanding ?? 0);
     },
+    // الشحنات اللي المندوب حصّل فلوسها ولسه ما ورّدهاش: نفس تعريف الرصيد
+    // اللي في courier_custody، عشان الشاشة والـ RPC يتفقوا
+    custodyPending: async () => {
+      const { data, error } = await (supabase as any)
+        .from('shipment_money')
+        .select('id, tracking_id, price, shipping_fee, courier_id, cash_from_customer')
+        .eq('status', 'delivered')
+        .eq('payment_type', 'COD')
+        .eq('cod_collected', true)
+        .eq('handed_over', false);
+      if (error) throw error;
+      return (data ?? []).map((r: any) => ({
+        id: r.id,
+        trackingId: r.tracking_id,
+        price: Number(r.price ?? 0),
+        shippingFee: Number(r.shipping_fee ?? 0),
+        courierId: r.courier_id,
+        cash: Number(r.cash_from_customer ?? 0),
+      }));
+    },
     // the eight daily numbers the dashboard opens with
     daily: async () => {
       const { data, error } = await (supabase as any).from('dashboard_daily').select('*').single();
