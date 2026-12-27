@@ -7,11 +7,19 @@ import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 import { formatDate } from '@/utils/formatters';
 import { Loader2 } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 const UsersPage: React.FC = () => {
   const { t, lang } = useTheme();
   const queryClient = useQueryClient();
   const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [pwdUser, setPwdUser] = useState<any | null>(null);
+  const [pwd1, setPwd1] = useState('');
+  const [pwd2, setPwd2] = useState('');
+  const [pwdSaving, setPwdSaving] = useState(false);
+  const [pwdShown, setPwdShown] = useState<string | null>(null);
 
   // Query
   const { data: users = [], isLoading } = useQuery<any[]>({
@@ -32,7 +40,23 @@ const UsersPage: React.FC = () => {
   };
 
   const resetPwd = (u: any) => {
-    toast.info('ميزة تعيين كلمة المرور يدوياً ستتوفر قريباً عبر البريد الإلكتروني');
+    setPwdUser(u); setPwd1(''); setPwd2(''); setPwdShown(null);
+  };
+
+  const savePassword = async () => {
+    if (!pwdUser) return;
+    if (pwd1.length < 6) return toast.error('كلمة المرور لازم 6 حروف على الأقل');
+    if (pwd1 !== pwd2) return toast.error('الكلمتين مش زي بعض');
+    setPwdSaving(true);
+    try {
+      await api.users.setPassword(pwdUser.id, pwd1);
+      setPwdShown(pwd1);
+      toast.success('اتغيرت كلمة المرور');
+    } catch (err: any) {
+      toast.error(err?.message || 'مقدرتش أغيّر كلمة المرور');
+    } finally {
+      setPwdSaving(false);
+    }
   };
 
   const handleDelete = async () => {
@@ -122,6 +146,45 @@ const UsersPage: React.FC = () => {
           </div>
         )}
       </div>
+
+      <Dialog open={!!pwdUser} onOpenChange={(v) => { if (!v) { setPwdUser(null); setPwdShown(null); } }}>
+        <DialogContent dir="rtl" className="max-w-md text-right">
+          <DialogHeader>
+            <DialogTitle>كلمة مرور جديدة — {pwdUser?.name || pwdUser?.email}</DialogTitle>
+          </DialogHeader>
+          {pwdShown ? (
+            <div className="space-y-3">
+              <p className="text-sm text-muted-foreground">الكلمة دي بتظهر مرة واحدة بس. انسخها وسلّمها لصاحب الحساب.</p>
+              <div className="rounded-xl bg-muted/40 p-3 font-mono-nums text-lg" dir="ltr">{pwdShown}</div>
+              <p className="text-xs text-muted-foreground">لو ضاعت، اعمل كلمة جديدة من نفس الزرار.</p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              <div>
+                <Label>كلمة المرور الجديدة</Label>
+                <Input type="password" value={pwd1} onChange={e => setPwd1(e.target.value)} className="rounded-xl mt-1" />
+              </div>
+              <div>
+                <Label>اكتبها تاني</Label>
+                <Input type="password" value={pwd2} onChange={e => setPwd2(e.target.value)} className="rounded-xl mt-1" />
+              </div>
+              <p className="text-xs text-muted-foreground">6 حروف على الأقل، والحساب بيدخل بيها على طول — مفيش إيميل ولا لينك.</p>
+            </div>
+          )}
+          <DialogFooter className="gap-2">
+            {pwdShown ? (
+              <Button onClick={() => { setPwdUser(null); setPwdShown(null); }} className="rounded-xl">تم</Button>
+            ) : (
+              <>
+                <Button variant="ghost" onClick={() => setPwdUser(null)} className="rounded-xl">إلغاء</Button>
+                <Button onClick={savePassword} disabled={pwdSaving} className="rounded-xl">
+                  {pwdSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : 'احفظ كلمة المرور'}
+                </Button>
+              </>
+            )}
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <ConfirmDialog 
         open={!!deleteId} 

@@ -584,6 +584,11 @@ export const api = {
       }
       return { created: created.count || 0, settled: settled.count || 0, asSeller, asCourier };
     },
+    // الأدمن بيحدد كلمة مرور جديدة بنفسه (مفيش إيميل ولا لينك)
+    setPassword: async (id: string, password: string) => {
+      const { error } = await supabase.rpc('admin_set_user_password', { p_user_id: id, p_password: password });
+      if (error) throw error;
+    },
     delete: async (id: string) => {
       const { error } = await supabase.from('users').delete().eq('id', id);
       if (error) throw error;
