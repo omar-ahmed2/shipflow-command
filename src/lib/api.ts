@@ -565,6 +565,25 @@ export const api = {
       const { error } = await supabase.from('users').update(updates).eq('id', id);
       if (error) throw error;
     },
+    // قبل أي حذف: المستخدم عنده شغل ولا لأ؟ الحذف مش المفروض يمسح شحنات ولا تسويات.
+    workCounts: async (id: string) => {
+      const [created, settled, sellerRow, courierRow] = await Promise.all([
+        supabase.from('shipments').select('id', { count: 'exact', head: true }).eq('created_by', id),
+        supabase.from('settlements').select('id', { count: 'exact', head: true }).eq('admin_id', id),
+        supabase.from('sellers').select('id').eq('user_id', id).maybeSingle(),
+        supabase.from('couriers').select('id').eq('user_id', id).maybeSingle(),
+      ]);
+      let asSeller = 0, asCourier = 0;
+      if (sellerRow.data?.id) {
+        const r = await supabase.from('shipments').select('id', { count: 'exact', head: true }).eq('seller_id', sellerRow.data.id);
+        asSeller = r.count || 0;
+      }
+      if (courierRow.data?.id) {
+        const r = await supabase.from('shipments').select('id', { count: 'exact', head: true }).eq('courier_id', courierRow.data.id);
+        asCourier = r.count || 0;
+      }
+      return { created: created.count || 0, settled: settled.count || 0, asSeller, asCourier };
+    },
     delete: async (id: string) => {
       const { error } = await supabase.from('users').delete().eq('id', id);
       if (error) throw error;

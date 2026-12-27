@@ -37,8 +37,16 @@ const UsersPage: React.FC = () => {
 
   const handleDelete = async () => {
     if (!deleteId) return;
-    
+
     try {
+      // مينفعش نحذف حد ليه شغل: الشحنات والتسويات بتاعته مش المفروض تختفي مع الحساب
+      const w = await api.users.workCounts(deleteId);
+      const total = w.created + w.settled + w.asSeller + w.asCourier;
+      if (total > 0) {
+        setDeleteId(null);
+        toast.error(`مش هينفع أحذف الحساب ده: عليه ${w.created + w.asSeller + w.asCourier} شحنة و${w.settled} تسوية. وقّفه من «الحالة» بدل ما تمسحه، عشان الشغل والفلوس تفضل مسجلة.`);
+        return;
+      }
       await api.users.delete(deleteId);
       queryClient.invalidateQueries({ queryKey: ['users'] });
       setDeleteId(null);
