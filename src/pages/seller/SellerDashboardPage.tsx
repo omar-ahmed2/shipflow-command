@@ -92,7 +92,7 @@ const SellerDashboardPage = () => {
                   </div>
                   <div className="flex items-center gap-4">
                     <span className="text-sm font-bold font-mono-nums">{formatCurrency(shipment.price)} {t.egp}</span>
-                    <span className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                    <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${
                       shipment.status === 'delivered' ? 'bg-emerald-500/10 text-emerald-500' :
                       shipment.status === 'pending' ? 'bg-amber-500/10 text-amber-500' :
                       'bg-blue-500/10 text-blue-500'

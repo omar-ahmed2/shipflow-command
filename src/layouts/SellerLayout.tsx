@@ -107,7 +107,7 @@ const SellerLayout: React.FC = () => {
               </h1>
               <div className="flex items-center justify-center gap-2">
                 <div className="h-px w-4 bg-primary/50" />
-                <span className="text-primary font-bold text-[10px] uppercase tracking-[0.3em]">
+                <span className="text-primary font-bold text-xs uppercase tracking-[0.3em]">
                   Shipping
                 </span>
                 <div className="h-px w-4 bg-primary/50" />
@@ -159,7 +159,7 @@ const SellerLayout: React.FC = () => {
             {sidebarOpen && (
               <div className="flex-1 min-w-0 text-right">
                 <p className="text-sm font-bold truncate text-sidebar-foreground">{user?.name}</p>
-                <p className="text-[10px] text-sidebar-foreground/50 font-black uppercase tracking-wider">تاجر</p>
+                <p className="text-xs text-sidebar-foreground/50 font-black uppercase tracking-wider">تاجر</p>
               </div>
             )}
             {sidebarOpen && (
@@ -190,7 +190,7 @@ const SellerLayout: React.FC = () => {
                   <Bell className="w-4 h-4" />
                   {notifications.length > 0 && (
                     <motion.span {...badgePulse}
-                      className="absolute -top-0.5 -end-0.5 w-4 h-4 bg-destructive text-destructive-foreground text-[10px] rounded-full flex items-center justify-center font-bold">
+                      className="absolute -top-0.5 -end-0.5 w-4 h-4 bg-destructive text-destructive-foreground text-xs rounded-full flex items-center justify-center font-bold">
                       {notifications.length}
                     </motion.span>
                   )}
@@ -212,7 +212,7 @@ const SellerLayout: React.FC = () => {
                         }}
                       >
                         <span className="text-sm font-bold text-right">{n.title}</span>
-                        <span className="text-[11px] text-muted-foreground text-right mt-1 leading-relaxed">{n.message}</span>
+                        <span className="text-xs text-muted-foreground text-right mt-1 leading-relaxed">{n.message}</span>
                       </DropdownMenuItem>
                     ))}
                   </div>

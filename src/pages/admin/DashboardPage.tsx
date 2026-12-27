@@ -19,7 +19,7 @@ const ChartTooltip = ({ active, payload, label }: any) => {
   if (!active || !payload?.length) return null;
   return (
     <div className="rounded-xl border border-border/50 bg-background/95 backdrop-blur-md p-3 shadow-2xl text-xs font-medium z-50">
-      <p className="text-muted-foreground mb-2 pb-2 border-b border-border/50 uppercase tracking-wider text-[10px]">{label}</p>
+      <p className="text-muted-foreground mb-2 pb-2 border-b border-border/50 uppercase tracking-wider text-xs">{label}</p>
       <div className="space-y-2">
         {payload.map((entry: any, i: number) => (
           <div key={i} className="flex items-center justify-between gap-6">
@@ -163,7 +163,7 @@ const DashboardPage: React.FC = () => {
         )}
       </p>
       <p className="text-xs text-muted-foreground mt-1 text-start">{kpi.label}</p>
-      {kpi.description && <p className="text-[10px] text-muted-foreground/70 mt-auto pt-2">{kpi.description}</p>}
+      {kpi.description && <p className="text-xs text-muted-foreground/70 mt-auto pt-2">{kpi.description}</p>}
       <div className="absolute bottom-0 start-0 end-0 h-px"
         style={{ background: `linear-gradient(90deg, ${kpi.color}50, transparent)` }} />
     </motion.div>

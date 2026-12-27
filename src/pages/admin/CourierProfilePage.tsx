@@ -195,7 +195,7 @@ const CourierProfilePage: React.FC = () => {
                                     <stat.icon className="w-5 h-5" />
                                 </div>
                                 <p className="text-2xl font-bold font-mono-nums">{stat.value}</p>
-                                <p className="text-[10px] text-muted-foreground uppercase font-bold">{stat.label}</p>
+                                <p className="text-xs text-muted-foreground uppercase font-bold">{stat.label}</p>
                             </motion.div>
                         ))}
                     </div>
@@ -250,14 +250,14 @@ const CourierProfilePage: React.FC = () => {
                                         <div className={`w-2 h-2 rounded-full ${s.status === 'delivered' ? 'bg-success' : 'bg-primary'}`} />
                                         <div>
                                             <p className="font-semibold text-sm">{s.customerName}</p>
-                                            <p className="text-[10px] text-muted-foreground font-mono-nums">{s.trackingId}</p>
+                                            <p className="text-xs text-muted-foreground font-mono-nums">{s.trackingId}</p>
                                         </div>
                                     </div>
                                     <div className="text-end">
                                         <p className="font-bold text-sm font-mono-nums">{formatCurrency(s.price + (s.shippingFee || 0))} ج</p>
                                         <button 
                                             onClick={() => navigate(`/shipments/${s.id}`)}
-                                            className="text-[10px] text-primary hover:underline flex items-center gap-0.5"
+                                            className="text-xs text-primary hover:underline flex items-center gap-0.5"
                                         >
                                             <ExternalLink className="w-3 h-3" /> التفاصيل
                                         </button>
@@ -282,11 +282,11 @@ const CourierProfilePage: React.FC = () => {
                                 <div key={s.id} className="p-4 flex items-center justify-between hover:bg-muted/50 transition-colors">
                                     <div>
                                         <p className="font-bold text-emerald-600 font-mono-nums">+ {formatCurrency(s.amount)} ج</p>
-                                        <p className="text-[10px] text-muted-foreground">تسوية {s.shipmentCount} شحنات</p>
+                                        <p className="text-xs text-muted-foreground">تسوية {s.shipmentCount} شحنات</p>
                                     </div>
                                     <div className="text-end">
                                         <p className="text-xs font-mono-nums">{formatDateTime(s.date, lang)}</p>
-                                        <p className="text-[10px] text-muted-foreground">بواسطة: {s.adminName}</p>
+                                        <p className="text-xs text-muted-foreground">بواسطة: {s.adminName}</p>
                                     </div>
                                 </div>
                             ))}

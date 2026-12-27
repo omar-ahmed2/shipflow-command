@@ -31,7 +31,7 @@ export const ConnectionMonitor: React.FC = () => {
         <WifiOff className="w-3 h-3" />
         <span>مشكلة في الاتصال</span>
         {errorCount > 3 && (
-          <span className="text-[10px] opacity-70">(محاولات: {errorCount})</span>
+          <span className="text-xs opacity-70">(محاولات: {errorCount})</span>
         )}
       </div>
     );
@@ -40,7 +40,7 @@ export const ConnectionMonitor: React.FC = () => {
   // Healthy - show subtle indicator
   return (
     <div 
-      className="fixed bottom-4 left-4 z-50 flex items-center gap-2 px-2 py-1 bg-emerald-500/10 rounded-full text-[10px] text-emerald-600 opacity-50 hover:opacity-100 transition-opacity cursor-default"
+      className="fixed bottom-4 left-4 z-50 flex items-center gap-2 px-2 py-1 bg-emerald-500/10 rounded-full text-xs text-emerald-600 opacity-50 hover:opacity-100 transition-opacity cursor-default"
       title={`آخر فحص: ${lastChecked?.toLocaleTimeString('ar-EG')}`}
     >
       <Wifi className="w-3 h-3" />

@@ -60,7 +60,7 @@ const CourierLayout: React.FC = () => {
                 <Bell className="w-4 h-4" />
                 {notifications.length > 0 && (
                   <motion.span {...badgePulse}
-                    className="absolute -top-0.5 -end-0.5 w-4 h-4 bg-destructive text-destructive-foreground text-[10px] rounded-full flex items-center justify-center font-bold">
+                    className="absolute -top-0.5 -end-0.5 w-4 h-4 bg-destructive text-destructive-foreground text-xs rounded-full flex items-center justify-center font-bold">
                     {notifications.length}
                   </motion.span>
                 )}
@@ -82,7 +82,7 @@ const CourierLayout: React.FC = () => {
                       }}
                     >
                       <span className="text-sm font-bold text-right">{n.title}</span>
-                      <span className="text-[11px] text-muted-foreground text-right mt-1 leading-relaxed">{n.message}</span>
+                      <span className="text-xs text-muted-foreground text-right mt-1 leading-relaxed">{n.message}</span>
                     </DropdownMenuItem>
                   ))}
                 </div>
@@ -125,7 +125,7 @@ const CourierLayout: React.FC = () => {
                 className={`flex flex-col items-center gap-1.5 px-4 py-3 relative flex-1 rounded-2xl transition-colors ${isActive ? 'bg-primary/10' : 'hover:bg-muted/30'}`}
               >
                 <tab.icon className={`w-5 h-5 ${isActive ? 'text-primary' : 'text-muted-foreground'}`} />
-                <span className={`text-[10px] font-bold ${isActive ? 'text-primary' : 'text-muted-foreground'}`}>
+                <span className={`text-xs font-bold ${isActive ? 'text-primary' : 'text-muted-foreground'}`}>
                   {tab.label}
                 </span>
               </motion.button>

@@ -55,17 +55,17 @@ const CourierCODPage: React.FC = () => {
       <div className="grid grid-cols-2 gap-3">
         <motion.div custom={0} variants={cardVariants} initial="initial" animate="animate" className="courier-card p-4 text-right">
           <div className="w-9 h-9 rounded-xl flex items-center justify-center mb-2 mx-0 ms-auto" style={{ background: 'rgba(167,139,250,0.15)' }}>
-            <Wallet className="w-4 h-4" style={{ color: '#A78BFA' }} />
+            <Wallet className="w-4 h-4" style={{ color: 'hsl(var(--primary))' }} />
           </div>
           <p className="text-xl font-bold font-mono-nums"><CountUp end={expected} duration={1.2} separator="," /></p>
-          <p className="text-[11px] text-muted-foreground">{t.expectedAmount}</p>
+          <p className="text-xs text-muted-foreground">{t.expectedAmount}</p>
         </motion.div>
         <motion.div custom={1} variants={cardVariants} initial="initial" animate="animate" className="courier-card p-4 text-right">
           <div className="w-9 h-9 rounded-xl flex items-center justify-center mb-2 mx-0 ms-auto" style={{ background: 'rgba(16,185,129,0.15)' }}>
             <CheckCircle className="w-4 h-4" style={{ color: '#10B981' }} />
           </div>
           <p className="text-xl font-bold font-mono-nums"><CountUp end={collected} duration={1.2} separator="," /></p>
-          <p className="text-[11px] text-muted-foreground">{t.collectedAmount}</p>
+          <p className="text-xs text-muted-foreground">{t.collectedAmount}</p>
         </motion.div>
       </div>
 
@@ -78,7 +78,7 @@ const CourierCODPage: React.FC = () => {
               className="courier-card p-4 text-right">
               <div className="flex items-center justify-between mb-3 flex-row-reverse">
                 <span className="font-mono-nums text-xs text-muted-foreground tracking-tight">{s.trackingId}</span>
-                <span className="px-3 py-1 rounded-full text-[11px] font-bold"
+                <span className="px-3 py-1 rounded-full text-xs font-bold"
                   style={s.courierCollected
                     ? { background: 'rgba(16,185,129,0.1)', color: '#10B981' }
                     : { background: 'rgba(245,158,11,0.1)', color: '#F59E0B' }}>

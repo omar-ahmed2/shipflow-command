@@ -73,7 +73,7 @@ const SellerFinancialsPage = () => {
               <h3 className="text-2xl font-black mt-2 tracking-tight">
                 {formatCurrency(totalNetEarned)} <span className="text-xs">{t.egp}</span>
               </h3>
-              <div className="flex items-center gap-1 justify-end text-[10px] text-muted-foreground mt-1 font-bold">
+              <div className="flex items-center gap-1 justify-end text-xs text-muted-foreground mt-1 font-bold">
                  <span>بناءً على الشحنات المكتملة</span>
                  <Info className="w-3 h-3" />
               </div>
@@ -91,7 +91,7 @@ const SellerFinancialsPage = () => {
               <h3 className="text-2xl font-black mt-2 tracking-tight">
                 {formatCurrency(totalSettled)} <span className="text-xs">{t.egp}</span>
               </h3>
-              <p className="text-[10px] text-muted-foreground mt-1 font-bold">عبر كافة التحويلات السابقة</p>
+              <p className="text-xs text-muted-foreground mt-1 font-bold">عبر كافة التحويلات السابقة</p>
             </div>
             <div className="w-12 h-12 rounded-2xl flex items-center justify-center bg-amber-500/10 group-hover:translate-x-1 transition-transform">
               <ArrowUpRight className="w-6 h-6 text-amber-500" />
@@ -111,7 +111,7 @@ const SellerFinancialsPage = () => {
         <CardContent className="p-0">
           <div className="overflow-x-auto">
             <table className="w-full text-right text-sm">
-              <thead className="bg-muted/50 text-muted-foreground border-b text-[10px] uppercase font-bold tracking-wider">
+              <thead className="bg-muted/50 text-muted-foreground border-b text-xs uppercase font-bold tracking-wider">
                 <tr>
                   <th className="p-5 font-bold">رقم العملية</th>
                   <th className="p-5 font-bold text-center">المبلغ المستلم</th>
@@ -135,15 +135,15 @@ const SellerFinancialsPage = () => {
                     <tr key={settlement.id} className="hover:bg-muted/30 transition-colors group">
                       <td className="p-5 font-black font-mono-nums text-primary text-xs uppercase">{settlement.id.split('-')[0]}...</td>
                       <td className="p-5 text-center font-black text-emerald-600 text-base">
-                        +{formatCurrency(settlement.amount)} <span className="text-[10px] font-bold">{t.egp}</span>
+                        +{formatCurrency(settlement.amount)} <span className="text-xs font-bold">{t.egp}</span>
                       </td>
                       <td className="p-5 text-center">
-                         <span className="px-3 py-1 rounded-full bg-muted font-black text-[11px] border border-muted-foreground/10">
+                         <span className="px-3 py-1 rounded-full bg-muted font-black text-xs border border-muted-foreground/10">
                             {settlement.shipmentCount} شحنة
                          </span>
                       </td>
                       <td className="p-5 text-center font-bold opacity-80">{settlement.adminName || 'مدير النظام'}</td>
-                      <td className="p-5 text-left text-muted-foreground text-[10px] font-black uppercase">
+                      <td className="p-5 text-left text-muted-foreground text-xs font-black uppercase">
                         {formatDate(settlement.date, lang)}
                       </td>
                     </tr>

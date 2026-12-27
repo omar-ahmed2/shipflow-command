@@ -171,15 +171,15 @@ const SellersPage: React.FC = () => {
                 <div className="grid grid-cols-3 gap-2 text-center mb-1">
                   <div className="p-2 bg-muted/50 rounded-lg">
                     <p className="text-sm font-bold font-mono-nums">{stats.total}</p>
-                    <p className="text-[10px] text-muted-foreground">الكل</p>
+                    <p className="text-xs text-muted-foreground">الكل</p>
                   </div>
                   <div className="p-2 bg-muted/50 rounded-lg">
                     <p className="text-sm font-bold font-mono-nums text-orange-500">{formatCurrency(stats.goodsInTransitValue)}</p>
-                    <p className="text-[10px] text-muted-foreground">بالطريق</p>
+                    <p className="text-xs text-muted-foreground">بالطريق</p>
                   </div>
                   <div className="p-2 bg-muted/50 rounded-lg">
                     <p className="text-sm font-bold font-mono-nums text-success">{stats.deliveredCount}</p>
-                    <p className="text-[10px] text-muted-foreground">مُسلم</p>
+                    <p className="text-xs text-muted-foreground">مُسلم</p>
                   </div>
                 </div>
               </div>

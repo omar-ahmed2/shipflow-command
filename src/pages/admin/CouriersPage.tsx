@@ -158,19 +158,19 @@ const CouriersPage: React.FC = () => {
                 <div className="grid grid-cols-3 gap-2 text-center mb-3">
                   <div className="p-2 bg-muted/50 rounded-lg">
                     <p className="text-sm font-bold font-mono-nums">{stats.assigned}</p>
-                    <p className="text-[10px] text-muted-foreground">{t.assignedShipments}</p>
+                    <p className="text-xs text-muted-foreground">{t.assignedShipments}</p>
                   </div>
                   <div className="p-2 bg-muted/50 rounded-lg">
                     <p className="text-sm font-bold font-mono-nums text-success">{stats.delivered}</p>
-                    <p className="text-[10px] text-muted-foreground">{t.deliveredShipments}</p>
+                    <p className="text-xs text-muted-foreground">{t.deliveredShipments}</p>
                   </div>
                   <div className="p-2 bg-muted/50 rounded-lg">
                     <p className="text-sm font-bold font-mono-nums text-destructive">{stats.returned}</p>
-                    <p className="text-[10px] text-muted-foreground">{t.returnedShipments}</p>
+                    <p className="text-xs text-muted-foreground">{t.returnedShipments}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-muted-foreground text-[10px]">{t.successRate}</span>
+                  <span className="text-xs text-muted-foreground text-xs">{t.successRate}</span>
                   <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
                     <div className="h-full bg-success rounded-full transition-all" style={{ width: `${stats.rate}%` }} />
                   </div>

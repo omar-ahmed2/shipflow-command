@@ -155,7 +155,7 @@ const SellerShipmentsPage = () => {
         <CardContent className="p-0">
           <div className="overflow-x-auto">
             <table className="w-full text-right text-sm">
-              <thead className="bg-muted/50 text-muted-foreground border-b text-[10px] uppercase font-bold tracking-wider">
+              <thead className="bg-muted/50 text-muted-foreground border-b text-xs uppercase font-bold tracking-wider">
                 <tr>
                   <th className="p-5 font-bold">رقم التتبع</th>
                   <th className="p-5 font-bold text-center">العميل</th>
@@ -184,22 +184,22 @@ const SellerShipmentsPage = () => {
                         <td className="p-5 font-black font-mono-nums text-primary text-xs tracking-tight">{shipment.trackingId}</td>
                         <td className="p-5 text-center">
                           <div className="font-bold">{shipment.customerName}</div>
-                          <div className="text-[10px] font-mono-nums text-muted-foreground mt-0.5">{shipment.customerPhone}</div>
+                          <div className="text-xs font-mono-nums text-muted-foreground mt-0.5">{shipment.customerPhone}</div>
                         </td>
                         <td className="p-5 text-center font-medium opacity-80">{shipment.governorate} — {shipment.city}</td>
                         <td className="p-5 text-center">
                           <div className="font-black text-primary">{formatCurrency(shipment.price)} {t.egp}</div>
-                          <div className="text-[10px] text-muted-foreground">التوصيل: {formatCurrency(shipment.shippingFee || 0)}</div>
+                          <div className="text-xs text-muted-foreground">التوصيل: {formatCurrency(shipment.shippingFee || 0)}</div>
                         </td>
                         <td className="p-5 text-center">
-                          <span className={`px-3 py-1.5 rounded-full text-[10px] font-black border ${sLabel?.cls || 'bg-muted text-muted-foreground'}`}>
+                          <span className={`px-3 py-1.5 rounded-full text-xs font-black border ${sLabel?.cls || 'bg-muted text-muted-foreground'}`}>
                             {sLabel?.label || shipment.status}
                           </span>
                         </td>
                         <td className="p-5 text-center">
                           <FinanceBadge shipment={shipment} />
                         </td>
-                        <td className="p-5 text-center text-muted-foreground text-[10px] font-bold">
+                        <td className="p-5 text-center text-muted-foreground text-xs font-bold">
                           {formatDate(shipment.createdAt, lang)}
                         </td>
                         <td className="p-5 text-left">
@@ -246,7 +246,7 @@ const SellerShipmentsPage = () => {
                 <h2 className="font-black text-base">تفاصيل الشحنة والملاحظات</h2>
                 <p className="text-xs font-mono-nums text-primary font-bold mt-0.5">{detailShipment.trackingId}</p>
               </div>
-              <span className={`px-3 py-1 rounded-full text-[11px] font-black border ${STATUS_LABELS[detailShipment.status]?.cls || 'bg-muted text-muted-foreground'}`}>
+              <span className={`px-3 py-1 rounded-full text-xs font-black border ${STATUS_LABELS[detailShipment.status]?.cls || 'bg-muted text-muted-foreground'}`}>
                 {STATUS_LABELS[detailShipment.status]?.label || detailShipment.status}
               </span>
             </div>
@@ -301,7 +301,7 @@ const SellerShipmentsPage = () => {
                           {i < detailEvents.length - 1 && <div className="w-px flex-1 bg-border mt-1" />}
                         </div>
                         <div className="pb-3 flex-1">
-                          <span className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${STATUS_LABELS[ev.status]?.cls || 'bg-muted text-muted-foreground'}`}>
+                          <span className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-bold border ${STATUS_LABELS[ev.status]?.cls || 'bg-muted text-muted-foreground'}`}>
                             {STATUS_LABELS[ev.status]?.label || ev.status}
                           </span>
                           {ev.notes && (
@@ -309,7 +309,7 @@ const SellerShipmentsPage = () => {
                               {ev.notes}
                             </p>
                           )}
-                          <div className="flex items-center gap-2 mt-1 text-[10px] text-muted-foreground">
+                          <div className="flex items-center gap-2 mt-1 text-xs text-muted-foreground">
                             <span className="font-medium">{ACTOR_ROLE_LABELS[ev.actorRole] || ev.actorRole || 'النظام'}</span>
                             <span>•</span>
                             <span>{formatDateTime(ev.timestamp, lang)}</span>
@@ -353,14 +353,14 @@ const SellerShipmentsPage = () => {
                     </div>
                     <div className="text-right">
                       <h1 className="text-2xl font-black leading-none tracking-tighter">ELMona</h1>
-                      <p className="text-[10px] font-bold tracking-[0.2em] opacity-80 mt-1">SHIPPING SERVICES</p>
+                      <p className="text-xs font-bold tracking-[0.2em] opacity-80 mt-1">SHIPPING SERVICES</p>
                     </div>
                   </div>
                   <div className="text-left border-[2px] border-black p-2 bg-black text-white rounded-md">
-                    <p className="text-[10px] font-bold text-center">
+                    <p className="text-xs font-bold text-center">
                       {formatDate(printShipment.createdAt, 'ar')}
                     </p>
-                    <p className="text-[11px] font-mono-nums font-black tracking-widest mt-1 text-center">
+                    <p className="text-xs font-mono-nums font-black tracking-widest mt-1 text-center">
                       {printShipment.trackingId}
                     </p>
                   </div>
@@ -368,7 +368,7 @@ const SellerShipmentsPage = () => {
 
                 {/* Sender */}
                 <div className="border-[2px] border-black rounded-lg overflow-hidden">
-                  <div className="bg-black text-white px-3 py-1 text-[11px] font-black text-right">الراسل (SENDER)</div>
+                  <div className="bg-black text-white px-3 py-1 text-xs font-black text-right">الراسل (SENDER)</div>
                   <div className="p-3 leading-tight text-right">
                     <p className="text-lg font-black">{sellerProfile?.store_name || 'ShipFlow Merchant'}</p>
                     <p className="text-xs mt-1 font-mono-nums font-bold text-gray-700">{sellerProfile?.phone}</p>
@@ -379,14 +379,14 @@ const SellerShipmentsPage = () => {
                 <div className="border-[4px] border-black rounded-xl overflow-hidden shadow-sm">
                   <div className="bg-black text-white px-3 py-1.5 text-xs font-black text-right flex justify-between items-center">
                     <span>المرسَل إليه (RECEIVER)</span>
-                    <span className="bg-white text-black px-2 py-0.5 rounded font-black text-[10px]">{printShipment.governorate}</span>
+                    <span className="bg-white text-black px-2 py-0.5 rounded font-black text-xs">{printShipment.governorate}</span>
                   </div>
                   <div className="p-4 leading-relaxed text-right">
                     <p className="text-2xl font-black mb-1">{printShipment.customerName}</p>
                     <p className="text-base font-bold text-gray-800">{printShipment.address}</p>
                     <p className="text-base font-black border-b border-black/10 pb-2 mb-2">{printShipment.city} — {printShipment.governorate}</p>
                     <div className="pt-1">
-                      <span className="text-[10px] text-gray-500 font-bold block mb-1">رقم هاتف العميل للتواصل:</span>
+                      <span className="text-xs text-gray-500 font-bold block mb-1">رقم هاتف العميل للتواصل:</span>
                       <p className="font-mono-nums text-3xl font-black tracking-widest">{printShipment.customerPhone}</p>
                     </div>
                   </div>
@@ -395,7 +395,7 @@ const SellerShipmentsPage = () => {
                 {/* COD + Code */}
                 <div className="flex gap-3">
                   <div className="border-[4px] border-black flex-[2] flex flex-col items-center justify-center py-4 relative rounded-xl overflow-hidden">
-                    <span className="absolute top-0 right-0 bg-black text-white text-[10px] px-2 py-1 font-black">
+                    <span className="absolute top-0 right-0 bg-black text-white text-xs px-2 py-1 font-black">
                       {printShipment.paymentType === 'COD' ? 'المبلغ المستحق (COD)' : 'الحالة (STATUS)'}
                     </span>
                     {printShipment.paymentType === 'COD' ? (
@@ -414,7 +414,7 @@ const SellerShipmentsPage = () => {
                   </div>
                   {printShipment.verificationCode && (
                     <div className="border-[4px] border-black flex-1 flex flex-col items-center justify-center p-3 text-center rounded-xl bg-muted/5">
-                      <p className="text-[10px] font-black mb-1.5 opacity-60">كود التحقق</p>
+                      <p className="text-xs font-black mb-1.5 opacity-60">كود التحقق</p>
                       <p className="text-3xl font-mono-nums font-black tracking-widest text-primary drop-shadow-sm">
                         {printShipment.verificationCode}
                       </p>

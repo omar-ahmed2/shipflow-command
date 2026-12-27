@@ -30,7 +30,7 @@ const CourierHomePage: React.FC = () => {
   const pendingCod = shipments.filter(s => s.paymentType === 'COD' && !s.codCollected && s.status === 'delivered').reduce((s, sh) => s + sh.price + (sh.shippingFee || 0), 0);
 
   const kpis = [
-    { icon: Package, label: t.todayAssigned, value: assigned, color: '#A78BFA' },
+    { icon: Package, label: t.todayAssigned, value: assigned, color: 'hsl(var(--primary))' },
     { icon: Truck, label: t.todayOnWay, value: onWay, color: '#F59E0B' },
     { icon: CheckCircle, label: t.todayDelivered, value: deliveredToday, color: '#10B981' },
     { icon: Wallet, label: t.todayCOD, value: pendingCod, color: '#06B6D4', isAmount: true },
@@ -61,11 +61,11 @@ const CourierHomePage: React.FC = () => {
             </div>
             <p className="text-xl font-bold font-mono-nums">
               {(kpi as any).isAmount
-                ? <><CountUp end={kpi.value} duration={1.2} separator="," /> <span className="text-[10px]">{t.egp}</span></>
+                ? <><CountUp end={kpi.value} duration={1.2} separator="," /> <span className="text-xs">{t.egp}</span></>
                 : <CountUp end={kpi.value} duration={0.8} />
               }
             </p>
-            <p className="text-[11px] text-muted-foreground">{kpi.label}</p>
+            <p className="text-xs text-muted-foreground">{kpi.label}</p>
           </motion.div>
         ))}
       </div>

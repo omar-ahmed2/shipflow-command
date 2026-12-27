@@ -144,7 +144,7 @@ const CourierShipmentDetailPage: React.FC = () => {
             <span className="font-mono-nums font-bold text-sm tracking-tight">{shipment.trackingId}</span>
             {shipment.verificationCode && (
               <span 
-                className="font-mono-nums text-[10px] text-muted-foreground mt-0.5 flex items-center gap-1 cursor-pointer justify-end hover:text-primary transition-colors"
+                className="font-mono-nums text-xs text-muted-foreground mt-0.5 flex items-center gap-1 cursor-pointer justify-end hover:text-primary transition-colors"
                 onClick={() => {
                   navigator.clipboard.writeText(shipment.verificationCode || '');
                   toast.success(t.copied || 'تم النسخ');
@@ -222,7 +222,7 @@ const CourierShipmentDetailPage: React.FC = () => {
               <div className="pb-4 flex-1">
                 <StatusBadge status={e.status} />
                 {e.notes && <p className="text-xs text-foreground bg-muted/50 rounded-lg px-2.5 py-1.5 mt-1.5 whitespace-pre-wrap">{e.notes}</p>}
-                <div className="flex items-center justify-end gap-2 mt-1 text-[10px] text-muted-foreground opacity-80 tracking-tight">
+                <div className="flex items-center justify-end gap-2 mt-1 text-xs text-muted-foreground opacity-80 tracking-tight">
                   <span>{formatDateTime(e.timestamp, lang)}</span>
                   <span>•</span>
                   <span className="font-medium">{ACTOR_ROLE_LABELS[e.actorRole] || e.actorRole || 'النظام'}</span>
