@@ -68,30 +68,30 @@ const ExpensesPage: React.FC = () => {
         <p className="text-sm text-muted-foreground mt-1">اكتب المصروف اللي دفعته، وهو بيتخصم من فلوسك على طول.</p>
       </div>
 
-      {/* اللي اتخصم فعلاً */}
+      {/* اللي اتخصم فعلاً: الرقم الكبير = مجموع التلاتة اللي تحته بالظبط */}
       <div className="admin-card p-6">
         <p className="text-sm font-bold text-muted-foreground">اللي اتخصم من فلوسك</p>
         <p className="text-4xl font-black font-mono-nums mt-2 text-end" dir="ltr">
           {formatCurrency(finance?.totalExpenses ?? 0)} <span className="text-sm font-bold text-muted-foreground">ج.م</span>
         </p>
-        <p className="text-xs text-muted-foreground mt-1">حصص المناديب + تصفير الحساب + المصروفات اللي كتبتها، وكلهم متخصومين من فلوسك</p>
-        <div className={`grid grid-cols-2 ${(finance?.openingAdjustments ?? 0) > 0 ? 'sm:grid-cols-3' : ''} gap-3 mt-4 pt-4 border-t border-border/50`}>
+        <p className="text-xs text-muted-foreground mt-1">التلاتة اللي تحت مجموعهم الرقم ده بالظبط، وكل سطر في اللستة جوه واحد منهم</p>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4 pt-4 border-t border-border/50">
           <div>
-            <p className="text-xs text-muted-foreground">فلوسك قبل مصاريفك</p>
-            <p className="text-lg font-bold font-mono-nums" dir="ltr">
-              {formatCurrency((finance?.feesEarned ?? 0) - (finance?.courierShares ?? 0))}
-            </p>
+            <p className="text-xs text-muted-foreground">{money.courierShares.label} — من التسويات</p>
+            <p className="text-lg font-bold font-mono-nums" dir="ltr">{formatCurrency(finance?.courierShares ?? 0)}</p>
           </div>
-          {(finance?.openingAdjustments ?? 0) > 0 && (
-            <div>
-              <p className="text-xs text-muted-foreground">{money.openingAdjustment.label} — بيتخصم</p>
-              <p className="text-lg font-bold font-mono-nums" dir="ltr">{formatCurrency(finance?.openingAdjustments ?? 0)}</p>
-            </div>
-          )}
           <div>
-            <p className="text-xs text-muted-foreground">{money.cashInHand.label} دلوقتي</p>
-            <p className="text-lg font-bold font-mono-nums" dir="ltr">{formatCurrency(finance?.cashInHand ?? 0)}</p>
+            <p className="text-xs text-muted-foreground">{money.openingAdjustment.label} — بيتخصم</p>
+            <p className="text-lg font-bold font-mono-nums" dir="ltr">{formatCurrency(finance?.openingAdjustments ?? 0)}</p>
           </div>
+          <div>
+            <p className="text-xs text-muted-foreground">{money.manualExpenses.label} — بتتخصم</p>
+            <p className="text-lg font-bold font-mono-nums" dir="ltr">{formatCurrency(finance?.manualExpenses ?? 0)}</p>
+          </div>
+        </div>
+        <div className="flex items-center justify-between mt-3 pt-3 border-t border-border/50">
+          <p className="text-xs font-bold text-muted-foreground">{money.cashInHand.label} دلوقتي</p>
+          <p className="text-sm font-black font-mono-nums" dir="ltr">{formatCurrency(finance?.cashInHand ?? 0)}</p>
         </div>
       </div>
 
