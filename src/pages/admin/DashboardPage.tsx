@@ -99,16 +99,26 @@ const DashboardPage: React.FC = () => {
 
   const f = finance;
   const kpis = {
-    // the eight numbers an admin opens the day with, read from dashboard_daily
+    // فلوسه أول كارت، والوصف بيقول السلسلة بالكلام من غير أي إشارة سالب
+    money: [
+      { icon: Wallet, label: money.cashInHand.label, value: f?.cashInHand ?? 0, color: '#059669', isAmount: true,
+        description: 'فلوس الشحن ناقص حصص المناديب ناقص مصروفاتك ناقص التصفير' },
+      { icon: Landmark, label: money.feesEarned.label, value: f?.feesEarned ?? 0, color: '#10B981', isAmount: true,
+        description: money.feesEarned.note },
+      { icon: TrendingUp, label: daily.profitThisMonth.label, value: day?.profitThisMonth ?? 0, color: '#8B5CF6', isAmount: true,
+        description: daily.profitThisMonth.note },
+    ],
+    liabilities: [
+      { icon: CircleDollarSign, label: daily.merchantPayable.label, value: f?.merchantPayable ?? 0, color: '#F87171', isAmount: true,
+        description: daily.merchantPayable.note },
+      { icon: Wallet, label: daily.custodyOutstanding.label, value: f?.custodyOutstanding ?? 0, color: '#A78BFA', isAmount: true,
+        description: daily.custodyOutstanding.note },
+    ],
     today: [
       { icon: Package, label: daily.shipmentsToday.label, value: day?.shipmentsToday ?? 0, color: '#4F8EF7', isAmount: false, description: daily.shipmentsToday.note },
       { icon: Truck, label: daily.outForDelivery.label, value: day?.outForDelivery ?? 0, color: '#F59E0B', isAmount: false, description: daily.outForDelivery.note },
       { icon: CheckCircle, label: daily.deliveredToday.label, value: day?.deliveredToday ?? 0, color: '#10B981', isAmount: false, description: daily.deliveredToday.note },
       { icon: Wallet, label: daily.collectedToday.label, value: day?.collectedToday ?? 0, color: '#06B6D4', isAmount: true, description: daily.collectedToday.note },
-    ],
-    money: [
-      { icon: Landmark, label: daily.merchantPayable.label, value: day?.merchantPayable ?? 0, color: '#F87171', isAmount: true, description: daily.merchantPayable.note },
-      { icon: TrendingUp, label: daily.profitThisMonth.label, value: day?.profitThisMonth ?? 0, color: '#8B5CF6', isAmount: true, description: daily.profitThisMonth.note },
     ],
   };
 
@@ -173,54 +183,29 @@ const DashboardPage: React.FC = () => {
 
   return (
     <motion.div variants={pageVariants} initial="initial" animate="animate" className="space-y-6">
-      {/* الرقم الأهم لوحده فوق: فلوسه */}
-      <div className="admin-card p-6 md:p-8 relative overflow-hidden">
-        <div className="absolute -top-16 -end-16 w-56 h-56 rounded-full bg-primary/10 blur-3xl" />
-        <p className="text-sm font-bold text-muted-foreground">{money.cashInHand.label}</p>
-        <p className="text-4xl md:text-5xl font-black font-mono-nums mt-2 tracking-tight text-end" dir="ltr">
-          <CountUp end={finance?.cashInHand ?? 0} duration={0.6} separator="," />
-          <span className="text-base font-bold text-muted-foreground ms-2">ج.م</span>
-        </p>
-        <p className="text-xs text-muted-foreground mt-2">{money.cashInHand.note}</p>
-        <div className={`grid grid-cols-1 ${(finance?.openingAdjustments ?? 0) > 0 ? 'sm:grid-cols-4' : 'sm:grid-cols-3'} gap-3 mt-5 pt-5 border-t border-border/50`}>
-          <div>
-            <p className="text-[11px] text-muted-foreground">{money.feesEarned.label}</p>
-            <p className="text-base font-bold font-mono-nums" dir="ltr">{formatCurrency(finance?.feesEarned ?? 0)}</p>
+      {/* الكروت بنفس شكلها القديم: أيقونة صغيرة في الركن، الرقم، وبعده سطر وصف */}
+      <div className="space-y-6">
+        <div>
+          <h3 className="text-sm font-semibold mb-3 flex items-center gap-2 text-muted-foreground"><Landmark className="w-4 h-4" /> الموقف المالي</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-4">
+            {kpis.money.map((kpi, i) => renderKpiCard(kpi, i))}
           </div>
-          <div>
-            <p className="text-[11px] text-muted-foreground">{money.courierShares.label}</p>
-            <p className="text-base font-bold font-mono-nums" dir="ltr">− {formatCurrency(finance?.courierShares ?? 0)}</p>
-          </div>
-          <div>
-            <p className="text-[11px] text-muted-foreground">{money.manualExpenses.label}</p>
-            <p className="text-base font-bold font-mono-nums" dir="ltr">− {formatCurrency(finance?.manualExpenses ?? 0)}</p>
-          </div>
-          {(finance?.openingAdjustments ?? 0) > 0 && (
-            <div>
-              <p className="text-[11px] text-muted-foreground">{money.openingAdjustment.label}</p>
-              <p className="text-base font-bold font-mono-nums" dir="ltr">− {formatCurrency(finance?.openingAdjustments ?? 0)}</p>
-            </div>
-          )}
         </div>
-      </div>
 
-      {/* الباقي أصغر تحته */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        {[...kpis.today, ...kpis.money].map((kpi, i) => (
-          <motion.div key={kpi.label} custom={i} variants={cardVariants} initial="initial" animate="animate"
-            className="admin-card p-4 flex flex-col">
-            <div className="flex items-center gap-2 mb-2">
-              <kpi.icon className="w-4 h-4" style={{ color: kpi.color }} />
-              <p className="text-xs font-semibold text-muted-foreground">{kpi.label}</p>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div>
+            <h3 className="text-sm font-semibold mb-3 flex items-center gap-2 text-muted-foreground"><Wallet className="w-4 h-4" /> الالتزامات</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4 h-[calc(100%-2rem)]">
+              {kpis.liabilities.map((kpi, i) => renderKpiCard(kpi, i))}
             </div>
-            <p className="text-xl font-bold font-mono-nums" dir="ltr">
-              {kpi.isAmount
-                ? <><CountUp end={kpi.value as number} duration={0.6} separator="," /> <span className="text-[10px] text-muted-foreground">ج.م</span></>
-                : <CountUp end={kpi.value as number} duration={0.6} />}
-            </p>
-            <p className="text-[11px] text-muted-foreground/80 mt-1 leading-snug">{kpi.description}</p>
-          </motion.div>
-        ))}
+          </div>
+          <div>
+            <h3 className="text-sm font-semibold mb-3 flex items-center gap-2 text-muted-foreground"><Package className="w-4 h-4" /> النهارده</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4 h-[calc(100%-2rem)]">
+              {kpis.today.map((kpi, i) => renderKpiCard(kpi, i))}
+            </div>
+          </div>
+        </div>
       </div>
 
       {shipments.length === 0 && (

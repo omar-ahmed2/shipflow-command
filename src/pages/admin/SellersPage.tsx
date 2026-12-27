@@ -154,8 +154,8 @@ const SellersPage: React.FC = () => {
                 {(due !== 0 || stats.pendingAmount !== 0) && (
                     <div className="bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900 rounded-lg p-3 mb-3 space-y-1">
                       <div className="flex justify-between items-center text-xs text-muted-foreground">
-                        <span>اللي ليه على شحناته:</span>
-                        <span className="font-mono-nums">{formatCurrency(dues[s.id]?.earned ?? stats.deliveredValue)} ج</span>
+                        <span>{(dues[s.id]?.earned ?? 0) < 0 ? 'عليه على شحناته:' : 'اللي ليه على شحناته:'}</span>
+                        <span className="font-mono-nums">{formatCurrency(Math.abs(dues[s.id]?.earned ?? stats.deliveredValue))} ج</span>
                       </div>
                       <div className="flex justify-between items-center text-xs text-muted-foreground">
                         <span>اللي اتدفع له:</span>

@@ -84,8 +84,8 @@ const ExpensesPage: React.FC = () => {
           </div>
           {(finance?.openingAdjustments ?? 0) > 0 && (
             <div>
-              <p className="text-xs text-muted-foreground">{money.openingAdjustment.label}</p>
-              <p className="text-lg font-bold font-mono-nums" dir="ltr">− {formatCurrency(finance?.openingAdjustments ?? 0)}</p>
+              <p className="text-xs text-muted-foreground">{money.openingAdjustment.label} — بيتخصم</p>
+              <p className="text-lg font-bold font-mono-nums" dir="ltr">{formatCurrency(finance?.openingAdjustments ?? 0)}</p>
             </div>
           )}
           <div>
@@ -146,7 +146,8 @@ const ExpensesPage: React.FC = () => {
                     </p>
                   </div>
                   <div className="flex items-center gap-3 shrink-0">
-                    <p className="text-sm font-bold font-mono-nums" dir="ltr">− {formatCurrency(Number(e.amount))}</p>
+                    <p className="text-sm font-bold font-mono-nums" dir="ltr">{formatCurrency(Number(e.amount))}</p>
+                    <span className="text-[10px] text-muted-foreground">بيتخصم</span>
                     {!system && (
                       <button onClick={() => remove(e.id)} className="text-muted-foreground hover:text-destructive transition-colors" title="امسح">
                         <Trash2 className="w-4 h-4" />
@@ -161,7 +162,7 @@ const ExpensesPage: React.FC = () => {
         {expenses.length > 0 && (
           <div className="flex items-center justify-between px-6 py-3 border-t border-border/50">
             <p className="text-xs font-bold text-muted-foreground">المجموع اللي اتخصم (نفس الرقم اللي فوق)</p>
-            <p className="text-sm font-black font-mono-nums" dir="ltr">− {formatCurrency(totalSpent)}</p>
+            <p className="text-sm font-black font-mono-nums" dir="ltr">{formatCurrency(totalSpent)}</p>
           </div>
         )}
       </div>
