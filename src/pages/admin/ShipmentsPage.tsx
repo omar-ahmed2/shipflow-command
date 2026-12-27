@@ -45,6 +45,7 @@ const ShipmentsPage: React.FC = () => {
   const [pageSize, setPageSize] = useState(15);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [bulkConfirm, setBulkConfirm] = useState(false);
 
   // Queries
   const { data: shipments = [], isLoading: shipLoading } = useQuery<any[]>({
@@ -105,14 +106,42 @@ const ShipmentsPage: React.FC = () => {
 
   const handleDelete = async () => {
     if (!deleteId) return;
+    const target = shipments.find((s: any) => s.id === deleteId);
+    if (target && isLocked(target)) {
+      setDeleteId(null);
+      toast.error('مش هينفع تمسح الشحنة دي: الكاش بتاعها اتحصّل أو اتعملت عليها تسوية.');
+      return;
+    }
     try {
       await api.shipments.delete(deleteId);
-      toast.success(t.confirm);
+      toast.success('اتمسحت الشحنة');
       queryClient.invalidateQueries({ queryKey: ['shipments'] });
     } catch (err) {
       toast.error('حدث خطأ أثناء الحذف');
     }
     setDeleteId(null);
+  };
+
+  // الشحنة اللي كاشها اتحصّل أو اتسوّت معاها تسوية مينفعش تتمسح:
+  // الفلوس كانت هتتحرك في الداتابيز من غير أي أثر (الكاش يختفي وحصة المندوب تفضل مصروف).
+  const isLocked = (s: any) => !!(s?.codCollected || s?.sellerSettled || s?.courierCollected);
+
+  const handleBulkDelete = async () => {
+    setBulkConfirm(false);
+    const chosen = shipments.filter((s: any) => selected.has(s.id));
+    const locked = chosen.filter(isLocked);
+    if (locked.length > 0) {
+      toast.error(`مش هينفع أمسح ${locked.length} شحنة: الكاش بتاعها اتحصّل أو اتعملت عليها تسوية. امسحها من التسويات الأول أو سيبها زي ما هي.`);
+      return;
+    }
+    try {
+      await Promise.all(chosen.map((s: any) => api.shipments.delete(s.id)));
+      setSelected(new Set());
+      queryClient.invalidateQueries({ queryKey: ['shipments'] });
+      toast.success(`اتمسح ${chosen.length} شحنة`);
+    } catch (err) {
+      toast.error('حدث خطأ أثناء الحذف');
+    }
   };
 
   const toggleSelect = (id: string) => {
@@ -174,16 +203,7 @@ const ShipmentsPage: React.FC = () => {
       {selected.size > 0 && (
         <div className="flex items-center gap-3 p-3 bg-primary/5 rounded-xl border border-primary/20">
           <span className="text-sm font-medium">{selected.size} {t.selected}</span>
-          <Button variant="destructive" size="sm" onClick={async () => {
-            try {
-              await Promise.all(Array.from(selected).map(id => api.shipments.delete(id)));
-              setSelected(new Set());
-              queryClient.invalidateQueries({ queryKey: ['shipments'] });
-              toast.success(t.confirm);
-            } catch (err) {
-              toast.error('حدث خطأ أثناء الحذف');
-            }
-          }}>
+          <Button variant="destructive" size="sm" onClick={() => setBulkConfirm(true)}>
             <Trash2 className="w-3 h-3 me-1" /> {t.delete}
           </Button>
         </div>
@@ -368,6 +388,13 @@ const ShipmentsPage: React.FC = () => {
       </div>
 
       <ConfirmDialog open={!!deleteId} onOpenChange={() => setDeleteId(null)} title={t.confirmDelete} description={t.deleteWarning} onConfirm={handleDelete} />
+      <ConfirmDialog
+        open={bulkConfirm}
+        onOpenChange={setBulkConfirm}
+        title={`حذف ${selected.size} شحنة`}
+        description="الحذف نهائي ومفيش رجوع فيه. الشحنات اللي كاشها اتحصّل أو اتعملت عليها تسوية مش هتتمسح."
+        onConfirm={handleBulkDelete}
+      />
     </motion.div>
   );
 };

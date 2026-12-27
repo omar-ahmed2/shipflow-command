@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useTheme } from '@/context/ThemeContext';
 import { useAuth } from '@/context/AuthContext';
 import { supabase } from '@/lib/supabase';
@@ -16,10 +16,25 @@ const SettingsPage: React.FC = () => {
   const { t } = useTheme();
   const { user } = useAuth();
   const [companyName, setCompanyName] = useState(() => localStorage.getItem('shipflow_company') || 'ELMona Shipping');
+  const [savedName, setSavedName] = useState('');
   const [newPwd, setNewPwd] = useState('');
   const [confPwd, setConfPwd] = useState('');
   const [activeTab, setActiveTab] = useState('general');
   const [isSaving, setIsSaving] = useState(false);
+
+  // اسم الشركة من السيرفر، عشان كل الناس تشوفه وميضيعش لو المتصفح اتمسح
+  const { data: serverCompany, isLoading: companyLoading } = useQuery<string | null>({
+    queryKey: ['app-setting', 'company_name'],
+    queryFn: () => api.settings.get('company_name'),
+  });
+
+  useEffect(() => {
+    if (typeof serverCompany === 'string' && serverCompany.length > 0) {
+      setCompanyName(serverCompany);
+      setSavedName(serverCompany);
+      localStorage.setItem('shipflow_company', serverCompany);
+    }
+  }, [serverCompany]);
 
   const { data: shipmentsCount = 0 } = useQuery<number>({ 
     queryKey: ['shipments', 'count'], 
@@ -43,9 +58,20 @@ const SettingsPage: React.FC = () => {
     { id: 'database', label: t.database, icon: Database },
   ];
 
-  const saveCompany = () => {
-    localStorage.setItem('shipflow_company', companyName);
-    toast.success(t.saved);
+  const saveCompany = async () => {
+    const name = companyName.trim();
+    if (!name) return toast.error('اكتب اسم الشركة الأول');
+    setIsSaving(true);
+    try {
+      await api.settings.set('company_name', name);
+      localStorage.setItem('shipflow_company', name);
+      setSavedName(name);
+      toast.success(t.saved);
+    } catch (err: any) {
+      toast.error(err?.message || 'مقدرتش أحفظ، جرب تاني');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const changePassword = async () => {
