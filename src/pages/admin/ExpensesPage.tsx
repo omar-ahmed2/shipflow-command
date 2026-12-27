@@ -71,7 +71,7 @@ const ExpensesPage: React.FC = () => {
       {/* اللي اتخصم فعلاً */}
       <div className="admin-card p-6">
         <p className="text-sm font-bold text-muted-foreground">اللي اتخصم من فلوسك</p>
-        <p className="text-4xl font-black font-mono-nums mt-2" dir="ltr">
+        <p className="text-4xl font-black font-mono-nums mt-2 text-end" dir="ltr">
           {formatCurrency(finance?.manualExpenses ?? 0)} <span className="text-sm font-bold text-muted-foreground">ج.م</span>
         </p>
         <p className="text-xs text-muted-foreground mt-1">مجموع المصاريف اللي كتبتها بنفسك، وكلها متخصومة من فلوسك</p>

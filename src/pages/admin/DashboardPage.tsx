@@ -177,7 +177,7 @@ const DashboardPage: React.FC = () => {
       <div className="admin-card p-6 md:p-8 relative overflow-hidden">
         <div className="absolute -top-16 -end-16 w-56 h-56 rounded-full bg-primary/10 blur-3xl" />
         <p className="text-sm font-bold text-muted-foreground">{money.cashInHand.label}</p>
-        <p className="text-4xl md:text-5xl font-black font-mono-nums mt-2 tracking-tight" dir="ltr">
+        <p className="text-4xl md:text-5xl font-black font-mono-nums mt-2 tracking-tight text-end" dir="ltr">
           <CountUp end={finance?.cashInHand ?? 0} duration={0.6} separator="," />
           <span className="text-base font-bold text-muted-foreground ms-2">ج.م</span>
         </p>

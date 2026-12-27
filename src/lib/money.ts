@@ -55,7 +55,7 @@ export const money = {
   // ---- اللي اتصرف
   totalExpenses: {
     label: 'اللي اتصرف',
-    note: `حصص المناديب + المصروفات اللي انت كتبتها، ${SINCE_START}`,
+    note: `حصص المناديب + المصروفات اللي انت كتبتها + تصفير الحساب، ${SINCE_START}`,
   },
   courierShares: {
     label: 'حصص المناديب',

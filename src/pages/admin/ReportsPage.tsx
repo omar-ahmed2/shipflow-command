@@ -234,6 +234,9 @@ const ReportsPage: React.FC = () => {
                 <MoneyRow label={money.totalExpenses.label} note={money.totalExpenses.note} value={formatCurrency(finance?.totalExpenses ?? 0)} strong />
                 <MoneyRow label={money.courierShares.label} note={money.courierShares.note} value={formatCurrency(finance?.courierShares ?? 0)} sub />
                 <MoneyRow label={money.manualExpenses.label} note={money.manualExpenses.note} value={formatCurrency(finance?.manualExpenses ?? 0)} sub />
+                {(finance?.openingAdjustments ?? 0) > 0 && (
+                  <MoneyRow label={money.openingAdjustment.label} note={money.openingAdjustment.note} value={'− ' + formatCurrency(finance?.openingAdjustments ?? 0)} sub />
+                )}
                 <MoneyRow label={money.netProfit.label} note={money.netProfit.note} value={formatCurrency(finance?.netProfit ?? 0)} strong />
                 <MoneyRow label="يعني كام في إيدك" note="نفس الرقم، بعد ما اتخصم منه حصص المناديب والمصروفات اللي كتبتها" value={formatCurrency(finance?.cashInHand ?? 0)} />
                 <MoneyRow label={money.custodyOutstanding.label} note={money.custodyOutstanding.note} value={formatCurrency(finance?.custodyOutstanding ?? 0)} />
