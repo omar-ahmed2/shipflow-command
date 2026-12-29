@@ -126,7 +126,8 @@ const CourierShipmentDetailPage: React.FC = () => {
       setNote('');
       queryClient.invalidateQueries({ queryKey: ['shipment', id] });
       queryClient.invalidateQueries({ queryKey: ['shipment_events', id] });
-      queryClient.invalidateQueries({ queryKey: ['courier_shipments', courierProfile?.id] });
+      // المفتاح من غير id عشان يلغي قائمة شحنات المندوب كلها (الشاشة دي معهاش بروفايل المندوب)
+      queryClient.invalidateQueries({ queryKey: ['courier_shipments'] });
     } catch (err: any) {
       setVerifyError(err?.message || t.wrongCode);
     } finally {

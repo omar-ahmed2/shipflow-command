@@ -109,7 +109,7 @@ const SellerProfilePage: React.FC = () => {
             const w = await api.users.workCounts(seller.userId);
             const total = w.created + w.asSeller + w.asCourier + w.settled;
             if (total > 0) {
-                toast.error(`مش هينفع أحذف ${label}: عليه ${w.created + w.asSeller + w.asCourier} شحنة و${w.settled} تسوية. وقّفه بدل ما تمسحه.`);
+                toast.error(`مش هينفع أحذف ${seller.name}: عليه ${w.created + w.asSeller + w.asCourier} شحنة و${w.settled} تسوية. وقّفه بدل ما تمسحه.`);
                 return;
             }
             await api.users.delete(seller.userId);
