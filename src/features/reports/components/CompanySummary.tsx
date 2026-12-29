@@ -63,6 +63,7 @@ const CompanySummary: React.FC<CompanySummaryProps> = ({ money, finance, shipmen
         <MoneyRow label={money.merchantPayable.label} negLabel="المتاجر عليهم" note={money.merchantPayable.note} negNote={money.merchantPayable.noteNeg} value={finance?.merchantPayable ?? 0} strong />
       </SummaryBlock>
     </div>
+  </div>
 );
 
 export default CompanySummary;
