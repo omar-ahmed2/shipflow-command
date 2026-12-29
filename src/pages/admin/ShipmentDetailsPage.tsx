@@ -5,6 +5,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { now } from '@/lib/dates';
+import { SHIPMENT_STATUSES } from '@/domain/shipments/status';
 import type { ShipmentStatus } from '@/domain/types';
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { FinanceBadge } from '@/components/shared/FinanceBadge';
@@ -19,7 +20,6 @@ import { motion } from 'framer-motion';
 import { pageVariants } from '@/animations/variants';
 import QRCode from 'react-qr-code';
 
-const STATUSES: ShipmentStatus[] = ['pending', 'assigned', 'out_for_delivery', 'delivered', 'returned', 'cancelled'];
 
 const ShipmentDetailsPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -403,7 +403,7 @@ const ShipmentDetailsPage: React.FC = () => {
                 <Select value={newStatus} onValueChange={setNewStatus}>
                   <SelectTrigger className="rounded-xl mt-1"><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    {STATUSES.map(s => <SelectItem key={s} value={s}>{t[s]}</SelectItem>)}
+                    {SHIPMENT_STATUSES.map(s => <SelectItem key={s} value={s}>{t[s]}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>

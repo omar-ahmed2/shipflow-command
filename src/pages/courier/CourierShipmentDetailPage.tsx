@@ -5,6 +5,7 @@ import { useTheme } from '@/context/ThemeContext';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { now } from '@/lib/dates';
+import { COURIER_STATUSES } from '@/domain/shipments/status';
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -244,9 +245,14 @@ const CourierShipmentDetailPage: React.FC = () => {
               <div className="w-12 h-1 bg-muted rounded-full mx-auto mb-2 opacity-50" />
               <h3 className="text-xl font-bold text-center tracking-tight">{t.updateStatusTitle}</h3>
               <RadioGroup value={newStatus} onValueChange={setNewStatus} className="space-y-2">
-                <div className="flex items-center gap-3 p-4 rounded-2xl border bg-muted/20 flex-row-reverse"><RadioGroupItem value="out_for_delivery" id="ofd" /><Label htmlFor="ofd" className="flex-1 text-right">{t.out_for_delivery}</Label></div>
-                <div className="flex items-center gap-3 p-4 rounded-2xl border bg-muted/20 flex-row-reverse"><RadioGroupItem value="delivered" id="del" /><Label htmlFor="del" className="flex-1 text-right">✓ {t.delivered}</Label></div>
-                <div className="flex items-center gap-3 p-4 rounded-2xl border bg-muted/20 flex-row-reverse"><RadioGroupItem value="returned" id="ret" /><Label htmlFor="ret" className="flex-1 text-right">✗ {t.returned}</Label></div>
+                {COURIER_STATUSES.map(status => (
+                  <div key={status} className="flex items-center gap-3 p-4 rounded-2xl border bg-muted/20 flex-row-reverse">
+                    <RadioGroupItem value={status} id={`st-${status}`} />
+                    <Label htmlFor={`st-${status}`} className="flex-1 text-right">
+                      {status === 'delivered' ? '✓ ' : status === 'returned' ? '✗ ' : ''}{t[status]}
+                    </Label>
+                  </div>
+                ))}
               </RadioGroup>
               <Textarea value={note} onChange={e => setNote(e.target.value)} placeholder={t.addNote} className="rounded-2xl min-h-[100px] text-right" />
               <motion.button whileTap={{ scale: 0.97 }} 
