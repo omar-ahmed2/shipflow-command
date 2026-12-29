@@ -56,7 +56,7 @@ const CourierLayout: React.FC = () => {
         <div className="flex items-center gap-0.5 sm:gap-1">
           <DropdownMenu open={notifOpen} onOpenChange={setNotifOpen}>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="rounded-xl h-8 w-8 sm:h-9 sm:w-9 relative">
+              <Button variant="ghost" size="icon" title={t.notificationsTitle} aria-label={t.notificationsTitle} className="rounded-xl h-8 w-8 sm:h-9 sm:w-9 relative">
                 <Bell className="w-4 h-4" />
                 {notifications.length > 0 && (
                   <motion.span {...badgePulse}
@@ -89,7 +89,7 @@ const CourierLayout: React.FC = () => {
               )}
             </DropdownMenuContent>
           </DropdownMenu>
-          <Button variant="ghost" size="icon" className="rounded-xl h-8 w-8 sm:h-9 sm:w-9" onClick={handleLogout}>
+          <Button variant="ghost" size="icon" title={t.logout} aria-label={t.logout} className="rounded-xl h-8 w-8 sm:h-9 sm:w-9" onClick={handleLogout}>
             <LogOut className="w-4 h-4" />
           </Button>
         </div>

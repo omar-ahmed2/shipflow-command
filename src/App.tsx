@@ -36,7 +36,6 @@ const SellerDashboardPage = lazy(() => import("./pages/seller/SellerDashboardPag
 const SellerShipmentsPage = lazy(() => import("./pages/seller/SellerShipmentsPage"));
 const SellerCreateShipmentPage = lazy(() => import("./pages/seller/SellerCreateShipmentPage"));
 const SellerFinancialsPage = lazy(() => import("./pages/seller/SellerFinancialsPage"));
-const NotFound = lazy(() => import("./pages/NotFound"));
 
 // Optimized QueryClient for high concurrent load (100+ users)
 const queryClient = new QueryClient({
@@ -84,7 +83,7 @@ const ProtectedRoutes = () => {
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
         </Route>
-        <Route path="*" element={<NotFound />} />
+        <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>
     );
   }
@@ -99,7 +98,7 @@ const ProtectedRoutes = () => {
           <Route path="/seller/financials" element={<SellerFinancialsPage />} />
           <Route path="/" element={<Navigate to="/seller" replace />} />
         </Route>
-        <Route path="*" element={<NotFound />} />
+        <Route path="*" element={<Navigate to="/seller" replace />} />
       </Routes>
     );
   }
@@ -114,7 +113,7 @@ const ProtectedRoutes = () => {
         <Route path="/courier/profile" element={<CourierProfilePage />} />
         <Route path="/" element={<Navigate to="/courier" replace />} />
       </Route>
-      <Route path="*" element={<NotFound />} />
+      <Route path="*" element={<Navigate to="/courier" replace />} />
     </Routes>
   );
 };
