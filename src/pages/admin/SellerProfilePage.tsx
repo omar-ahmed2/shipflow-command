@@ -1,10 +1,11 @@
 import React from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTheme } from '@/context/ThemeContext';
-import ProfileStatCards from '@/features/profiles/components/ProfileStatCards';
+import SellerInfoCard from '@/features/sellers/components/SellerInfoCard';
+import SellerStatsSection from '@/features/sellers/components/SellerStatsSection';
+import SellerActivityCards from '@/features/sellers/components/SellerActivityCards';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
-import { formatCurrency, formatDateTime } from '@/utils/formatters';
 import { 
   Store, 
   Phone, 
@@ -22,9 +23,8 @@ import {
   Loader2
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { motion } from 'framer-motion';
-import { pageVariants, cardVariants } from '@/animations/variants';
+import { pageVariants } from '@/animations/variants';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { toast } from 'sonner';
 
@@ -148,162 +148,15 @@ const SellerProfilePage: React.FC = () => {
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 {/* Information Card */}
-                <Card className="lg:col-span-1 border-none shadow-sm bg-card/50 backdrop-blur">
-                    <CardHeader>
-                        <CardTitle className="text-sm font-bold flex items-center gap-2">
-                             بيانات المتجر
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                        <div className="flex items-center gap-3">
-                            <div className="p-2 bg-primary/10 rounded-lg text-primary">
-                                <Phone className="w-4 h-4" />
-                            </div>
-                            <div>
-                                <p className="text-xs text-muted-foreground">{t.phone}</p>
-                                <p className="font-mono-nums font-semibold">{seller.phone}</p>
-                            </div>
-                        </div>
-                        <div className="flex items-center gap-3">
-                            <div className="p-2 bg-primary/10 rounded-lg text-primary">
-                                <MapPin className="w-4 h-4" />
-                            </div>
-                            <div>
-                                <p className="text-xs text-muted-foreground">{t.address}</p>
-                                <p className="font-semibold text-sm">{seller.address || '—'}</p>
-                            </div>
-                        </div>
-                        <div className="flex items-center gap-3">
-                            <div className="p-2 bg-primary/10 rounded-lg text-primary">
-                                <Calendar className="w-4 h-4" />
-                            </div>
-                            <div>
-                                <p className="text-xs text-muted-foreground">{t.joinDate}</p>
-                                <p className="font-mono-nums font-semibold">{formatDateTime(seller.joinDate, lang)}</p>
-                            </div>
-                        </div>
-                        {userProfile && (
-                             <div className="flex items-center gap-3">
-                                <div className="p-2 bg-primary/10 rounded-lg text-primary">
-                                    <TrendingUp className="w-4 h-4" />
-                                </div>
-                                <div>
-                                    <p className="text-xs text-muted-foreground">البريد الإلكتروني</p>
-                                    <p className="font-semibold text-sm">{userProfile.email}</p>
-                                </div>
-                            </div>
-                        )}
-                    </CardContent>
-                </Card>
+                <SellerInfoCard seller={seller} userProfile={userProfile} />
 
                 {/* Statistics Cards */}
-                <div className="lg:col-span-2 space-y-6">
-                        <ProfileStatCards items={[
-                            { label: t.total, value: stats.total, icon: Package, color: 'blue' },
-                            { label: t.delivered, value: stats.delivered, icon: CheckCircle, color: 'emerald' },
-                            { label: t.pending, value: stats.pending, icon: Clock, color: 'amber' },
-                            { label: t.returned, value: stats.returned, icon: Package, color: 'rose' }
-                        ]} />
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <Card className={`border-none shadow-sm ${netDue >= 0 ? 'bg-emerald-500/5' : 'bg-destructive/5'}`}>
-                            <CardHeader className="pb-2">
-                                <CardTitle className={`text-xs font-bold uppercase flex items-center justify-between ${netDue >= 0 ? 'text-emerald-600' : 'text-destructive'}`}>
-                                    {netDue >= 0 ? t.sellerWallet : 'الباقي عليه'}
-                                    <Wallet className="w-4 h-4 opacity-50" />
-                                </CardTitle>
-                            </CardHeader>
-                            <CardContent>
-                                <p className={`text-3xl font-black font-mono-nums ${netDue >= 0 ? 'text-emerald-600' : 'text-destructive'}`}>
-                                    {formatCurrency(Math.abs(netDue))} <span className="text-sm">ج.م</span>
-                                </p>
-                                <p className="text-xs text-muted-foreground mt-1">
-                                    {netDue >= 0 ? 'فلوس شحناته اللي اتسلمت ناقص اللي اتدفع له' : 'دفعت له أكتر من فلوس شحناته، والفرق عليه'}
-                                </p>
-                            </CardContent>
-                        </Card>
-                        <Card className="border-none shadow-sm bg-primary/5">
-                            <CardHeader className="pb-2">
-                                <CardTitle className="text-xs font-bold text-primary uppercase flex items-center justify-between">
-                                    بضاعة بالطريق
-                                    <Package className="w-4 h-4 opacity-50" />
-                                </CardTitle>
-                            </CardHeader>
-                            <CardContent>
-                                <p className="text-3xl font-black font-mono-nums text-primary">
-                                    {formatCurrency(stats.goodsInTransit)} <span className="text-sm">ج.م</span>
-                                </p>
-                                <p className="text-xs text-muted-foreground mt-1">قيمة شحنات لسه في الطريق</p>
-                            </CardContent>
-                        </Card>
-                    </div>
-                </div>
+                <SellerStatsSection stats={stats} netDue={netDue} />
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                {/* Recent Shipments */}
-                <Card className="border-none shadow-sm overflow-hidden bg-card/50">
-                    <CardHeader className="flex flex-row items-center justify-between">
-                        <CardTitle className="text-lg flex items-center gap-2">
-                             <TrendingUp className="w-5 h-5 text-primary" /> أحدث الشحنات
-                        </CardTitle>
-                        <Button variant="outline" size="sm" onClick={() => navigate('/shipments', { state: { sellerId: id } })}>عرض الكل</Button>
-                    </CardHeader>
-                    <CardContent className="p-0">
-                        <div className="divide-y">
-                            {shipments.slice(0, 5).map(s => (
-                                <div key={s.id} className="p-4 flex items-center justify-between hover:bg-muted/50 transition-colors">
-                                    <div className="flex gap-3 items-center">
-                                        <div className={`w-2 h-2 rounded-full ${s.status === 'delivered' ? 'bg-success' : 'bg-primary'}`} />
-                                        <div>
-                                            <p className="font-semibold text-sm">{s.customerName}</p>
-                                            <p className="text-xs text-muted-foreground font-mono-nums">{s.trackingId}</p>
-                                        </div>
-                                    </div>
-                                    <div className="text-end">
-                                        <p className="font-bold text-sm font-mono-nums">{formatCurrency(s.price)} ج</p>
-                                        <button 
-                                            onClick={() => navigate(`/shipments/${s.id}`)}
-                                            className="text-xs text-primary hover:underline flex items-center gap-0.5"
-                                        >
-                                            <ExternalLink className="w-3 h-3" /> التفاصيل
-                                        </button>
-                                    </div>
-                                </div>
-                            ))}
-                            {shipments.length === 0 && <p className="p-8 text-center text-muted-foreground text-sm">{t.noShipments}</p>}
-                        </div>
-                    </CardContent>
-                </Card>
+            <SellerActivityCards shipments={shipments} settlements={settlements} sellerId={id} />
 
-                {/* Settlement History */}
-                <Card className="border-none shadow-sm overflow-hidden bg-card/50">
-                    <CardHeader>
-                        <CardTitle className="text-lg flex items-center gap-2">
-                             <Wallet className="w-5 h-5 text-emerald-500" /> {t.historyTransactions}
-                        </CardTitle>
-                    </CardHeader>
-                    <CardContent className="p-0">
-                         <div className="divide-y">
-                            {settlements.slice(0, 5).map(s => (
-                                <div key={s.id} className="p-4 flex items-center justify-between hover:bg-muted/50 transition-colors">
-                                    <div>
-                                        <p className="font-bold text-emerald-600 font-mono-nums">دفع {formatCurrency(s.amount)} ج</p>
-                                        <p className="text-xs text-muted-foreground">تسوية {s.shipmentCount} شحنات</p>
-                                    </div>
-                                    <div className="text-end">
-                                        <p className="text-xs font-mono-nums">{formatDateTime(s.date, lang)}</p>
-                                        <p className="text-xs text-muted-foreground">بواسطة: {s.adminName}</p>
-                                    </div>
-                                </div>
-                            ))}
-                            {settlements.length === 0 && <p className="p-8 text-center text-muted-foreground text-sm">{t.noHistory}</p>}
-                        </div>
-                    </CardContent>
-                </Card>
-            </div>
-            
-            <ConfirmDialog 
+            <ConfirmDialog
                 open={isDeleteDialogOpen} 
                 onOpenChange={setIsDeleteDialogOpen} 
                 title="حذف المتجر نهائياً؟" 
