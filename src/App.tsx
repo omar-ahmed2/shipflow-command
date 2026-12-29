@@ -7,6 +7,7 @@ import { BrowserRouter, Route, Routes, Navigate } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
+import UpdatePrompt from "@/components/shared/UpdatePrompt";
 import { ThemeProvider } from "@/context/ThemeContext";
 const LoginPage = lazy(() => import("./pages/LoginPage"));
 const PrivacyPage = lazy(() => import("./pages/PrivacyPage"));
@@ -151,6 +152,7 @@ const App = () => (
       <AuthProvider>
         <TooltipProvider>
           <Sonner />
+          <UpdatePrompt />
           <BrowserRouter
             future={{
               v7_startTransition: true,
