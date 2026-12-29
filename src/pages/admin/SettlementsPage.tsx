@@ -27,6 +27,7 @@ import { useNavigate } from 'react-router-dom';
 import { SettleCourierDialog } from '@/components/admin/SettleCourierDialog';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { money } from '@/lib/money';
+import { buildCourierRows, buildSellerRows } from '@/domain/settlements/calculations';
 
 const SettlementsPage: React.FC = () => {
     const { t } = useTheme();
@@ -47,83 +48,15 @@ const SettlementsPage: React.FC = () => {
     // نفس رقم «الباقي ليه/عليه» اللي في شاشة المتاجر
     const { data: dues = {} } = useQuery<Record<string, { earned: number; paid: number; due: number }>>({ queryKey: ['merchant-due'], queryFn: () => api.sellers.dues() });
 
-    // Courier Stats Calculation
-    const courierData = useMemo(() => {
-        const mapped = couriers.map(c => {
-            const cs = shipments.filter(s => s.courierId === c.id);
-            const pendingShipments = custodyRows.filter((r: any) => r.courierId === c.id)
-                .map((r: any) => ({ id: r.id, trackingId: r.trackingId, price: r.price, shippingFee: r.shippingFee }));
-            const pendingAmount = custodyRows.filter((r: any) => r.courierId === c.id)
-                .reduce((sum: number, r: any) => sum + r.cash, 0);
-            const transitAmount = cs.filter(s => ['assigned', 'out_for_delivery'].includes(s.status) && s.paymentType === 'COD').reduce((sum, s) => sum + s.price + (s.shippingFee || 0), 0);
-            
-            return {
-                ...c,
-                pendingAmount,
-                pendingShipments,
-                transitAmount,
-                totalCustody: pendingAmount + transitAmount,
-                isUnassigned: false
-            };
-        });
-
-        // Add a virtual courier for unassigned shipments if they have funds
-        const unassignedShipments = custodyRows.filter((r: any) => !r.courierId)
-            .map((r: any) => ({ id: r.id, trackingId: r.trackingId, price: r.price, shippingFee: r.shippingFee, cash: r.cash, status: 'delivered', courierId: null }));
-        const unassignedPending = unassignedShipments;
-        const unassignedPendingAmount = unassignedPending.reduce((sum: number, s: any) => sum + s.cash, 0);
-        const unassignedTransitAmount = 0;
-
-        if (unassignedPendingAmount > 0 || unassignedTransitAmount > 0) {
-            mapped.push({
-                id: 'unassigned',
-                userId: 'unassigned',
-                name: 'شحنات غير مخصصة لمندوب',
-                phone: '—',
-                zone: 'غير محدد',
-                pendingAmount: unassignedPendingAmount,
-                pendingShipments: unassignedPending,
-                transitAmount: unassignedTransitAmount,
-                totalCustody: unassignedPendingAmount + unassignedTransitAmount,
-                isUnassigned: true,
-                vehicleType: 'motorcycle',
-                status: 'offline',
-                joinDate: now()
-            });
-        }
-
-        return mapped.filter(c => !search || c.name.toLowerCase().includes(search.toLowerCase()))
-        .sort((a, b) => b.pendingAmount - a.pendingAmount);
-    }, [couriers, shipments, custodyRows, search]);
-
-    // Seller Stats Calculation
-    const sellerData = useMemo(() => {
-        return sellers.map(s => {
-            const ss = shipments.filter(ship => ship.sellerId === s.id);
-            const pendingSettlements = ss.filter(ship => ['delivered', 'returned'].includes(ship.status) && !ship.sellerSettled);
-            
-            const pendingAmount = pendingSettlements.reduce((sum, ship) => {
-                let amount = 0;
-                if (ship.status === 'delivered') {
-                    if (ship.paymentType === 'COD') amount = ship.price;
-                    else amount = -(ship.shippingFee || 0); // Paid online
-                } else if (ship.status === 'returned') {
-                    amount = -(ship.shippingFee || 0); // Returned
-                }
-                return sum + amount;
-            }, 0);
-
-            const transitValue = ss.filter(ship => ['assigned', 'out_for_delivery', 'pending'].includes(ship.status)).reduce((sum, ship) => sum + ship.price, 0);
-
-            return {
-                ...s,
-                pendingAmount,
-                pendingSettlements,
-                transitValue
-            };
-        }).filter(s => !search || s.storeName.toLowerCase().includes(search.toLowerCase()))
-        .sort((a, b) => b.pendingAmount - a.pendingAmount);
-    }, [sellers, shipments, search]);
+    // الحسابات نفسها في src/domain/settlements/calculations.ts
+    const courierData = useMemo(
+        () => buildCourierRows(couriers, shipments, custodyRows, search),
+        [couriers, shipments, custodyRows, search]
+    );
+    const sellerData = useMemo(
+        () => buildSellerRows(sellers, shipments, search),
+        [sellers, shipments, search]
+    );
 
     const handleCourierSettle = (courier: any) => {
         if (courier.pendingAmount <= 0) return toast.info("لا توجد نقدية للتوريد حالياً.");
