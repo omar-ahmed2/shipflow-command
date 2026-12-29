@@ -12,29 +12,10 @@ import { AreaChart, Area, PieChart, Pie, Cell, ResponsiveContainer, XAxis, YAxis
 import { formatCurrency, formatDate, isToday } from '@/utils/formatters';
 import { motion } from 'framer-motion';
 import { cardVariants, pageVariants } from '@/animations/variants';
-import CountUp from 'react-countup';
+import { ChartTooltip } from '@/features/dashboard/components/ChartTooltip';
+import { KpiCard } from '@/features/dashboard/components/KpiCard';
 
 const statusColor = (status: string) => (STATUS_CONFIG as any)[status]?.color ?? '#6B7280';
-
-const ChartTooltip = ({ active, payload, label }: any) => {
-  if (!active || !payload?.length) return null;
-  return (
-    <div className="rounded-xl border border-border/50 bg-background/95 backdrop-blur-md p-3 shadow-2xl text-xs font-medium z-50">
-      <p className="text-muted-foreground mb-2 pb-2 border-b border-border/50 uppercase tracking-wider text-xs">{label}</p>
-      <div className="space-y-2">
-        {payload.map((entry: any, i: number) => (
-          <div key={i} className="flex items-center justify-between gap-6">
-            <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full shadow-sm" style={{ background: entry.color || entry.fill || entry.payload?.fill }} />
-              <span className="text-muted-foreground">{entry.name}</span>
-            </div>
-            <span className="font-mono-nums font-semibold text-foreground tracking-tight">{entry.value}</span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-};
 
 const DashboardPage: React.FC = () => {
   const { t, lang } = useTheme();
@@ -158,35 +139,6 @@ const DashboardPage: React.FC = () => {
     );
   }
 
-  const renderKpiCard = (kpi: any, i: number) => (
-    <motion.div key={kpi.label} custom={i} variants={cardVariants} initial="initial" animate="animate"
-      className="admin-card p-4 relative overflow-hidden flex flex-col h-full">
-      <div className="absolute top-0 start-0 w-20 h-20 rounded-full opacity-5"
-        style={{ background: kpi.color, filter: 'blur(20px)' }} />
-      <div className="w-10 h-10 rounded-xl flex items-center justify-center mb-3"
-        style={{ background: `${kpi.color}15` }}>
-        <kpi.icon className="w-5 h-5" style={{ color: kpi.color }} />
-      </div>
-      <p className="text-2xl font-bold font-mono-nums text-start">
-        {kpi.isAmount ? (
-          <><CountUp end={Math.abs(kpi.value as number)} duration={1.5} separator="," /> <span className="text-sm">{t.egp}</span></>
-        ) : (
-          <CountUp end={Math.abs(kpi.value as number)} duration={1} />
-        )}
-      </p>
-      <p className="text-xs text-muted-foreground mt-1 text-start">
-        {(kpi.value as number) < 0 && kpi.negLabel ? kpi.negLabel : kpi.label}
-      </p>
-      {(() => {
-        const neg = (kpi.value as number) < 0;
-        const text = neg && kpi.descriptionNeg ? kpi.descriptionNeg : kpi.description;
-        return text ? <p className="text-xs text-muted-foreground/70 mt-auto pt-2">{text}</p> : null;
-      })()}
-      <div className="absolute bottom-0 start-0 end-0 h-px"
-        style={{ background: `linear-gradient(90deg, ${kpi.color}50, transparent)` }} />
-    </motion.div>
-  );
-
   return (
     <motion.div variants={pageVariants} initial="initial" animate="animate" className="space-y-6">
       {/* الكروت بنفس شكلها القديم، وكل قسم في صف لوحده */}
@@ -194,21 +146,21 @@ const DashboardPage: React.FC = () => {
         <div>
           <h3 className="text-sm font-semibold mb-3 flex items-center gap-2 text-muted-foreground"><Landmark className="w-4 h-4" /> الموقف المالي</h3>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 md:gap-4">
-            {kpis.money.map((kpi, i) => renderKpiCard(kpi, i))}
+            {kpis.money.map((kpi, i) => <KpiCard key={kpi.label} kpi={kpi} index={i} currency={t.egp} />)}
           </div>
         </div>
 
         <div>
           <h3 className="text-sm font-semibold mb-3 flex items-center gap-2 text-muted-foreground"><Wallet className="w-4 h-4" /> الالتزامات</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
-            {kpis.liabilities.map((kpi, i) => renderKpiCard(kpi, i))}
+            {kpis.liabilities.map((kpi, i) => <KpiCard key={kpi.label} kpi={kpi} index={i} currency={t.egp} />)}
           </div>
         </div>
 
         <div>
           <h3 className="text-sm font-semibold mb-3 flex items-center gap-2 text-muted-foreground"><Package className="w-4 h-4" /> النهارده</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
-            {kpis.today.map((kpi, i) => renderKpiCard(kpi, i))}
+            {kpis.today.map((kpi, i) => <KpiCard key={kpi.label} kpi={kpi} index={i} currency={t.egp} />)}
           </div>
         </div>
       </div>
