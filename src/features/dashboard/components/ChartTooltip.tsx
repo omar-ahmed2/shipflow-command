@@ -11,7 +11,7 @@ export const ChartTooltip = ({ active, payload, label }: any) => {
               <span className="w-2 h-2 rounded-full shadow-sm" style={{ background: entry.color || entry.fill || entry.payload?.fill }} />
               <span className="text-muted-foreground">{entry.name}</span>
             </div>
-            <span className="font-mono-nums font-semibold text-foreground tracking-tight">{entry.value}</span>
+            <span className="font-mono-nums font-semibold text-foreground tracking-tight">{entry.value}{entry.dataKey === 'rate' ? '%' : ''}</span>
           </div>
         ))}
       </div>

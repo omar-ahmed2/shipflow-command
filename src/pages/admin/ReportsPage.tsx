@@ -4,6 +4,10 @@ import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { useFinanceSummary, money } from '@/lib/money';
 import { EmptyState } from '@/components/shared/EmptyState';
+import { ChartTooltip } from '@/features/dashboard/components/ChartTooltip';
+import { MoneyRow } from '@/features/reports/components/MoneyRow';
+import { SummaryBlock } from '@/features/reports/components/SummaryBlock';
+import { SummaryCard } from '@/features/reports/components/SummaryCard';
 import { 
   Download, 
   CircleDollarSign, 
@@ -40,64 +44,9 @@ import { arSA } from 'date-fns/locale';
 
 const COLORS = ['#4F8EF7', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899', '#06B6D4'];
 
-const ChartTooltip = ({ active, payload, label }: any) => {
-  if (!active || !payload?.length) return null;
-  return (
-    <div className="rounded-xl border border-border/50 bg-background/95 backdrop-blur-md p-3 shadow-2xl text-xs font-medium z-50">
-      <p className="text-muted-foreground mb-2 pb-2 border-b border-border/50 uppercase tracking-wider text-xs">{label}</p>
-      <div className="space-y-2">
-        {payload.map((entry: any, i: number) => (
-          <div key={i} className="flex items-center justify-between gap-6">
-            <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full shadow-sm" style={{ background: entry.color || entry.fill || entry.payload?.fill }} />
-              <span className="text-muted-foreground">{entry.name}</span>
-            </div>
-            <span className="font-mono-nums font-semibold text-foreground tracking-tight">
-              {entry.value}{entry.dataKey === 'rate' ? '%' : ''}
-            </span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-};
 
 
 /** One line of the company summary: the number, then exactly what it is. */
-const MoneyRow: React.FC<{ label: string; note?: string; negNote?: string; value: string | number; negLabel?: string; strong?: boolean; sub?: boolean }> = ({ label, note, negNote, value, negLabel, strong, sub }) => {
-  const isNum = typeof value === 'number';
-  const neg = isNum && (value as number) < 0;
-  const shown = isNum ? formatCurrency(Math.abs(value as number)) : value;
-  const noteText = neg && negNote ? negNote : note;
-  return (
-    <div className={`flex items-start justify-between gap-4 py-2 ${sub ? 'ps-4 border-s border-border/50' : ''}`}>
-      <div className="min-w-0">
-        <p className={`text-sm ${strong ? 'font-bold text-foreground' : 'font-medium text-foreground/90'}`}>{neg && negLabel ? negLabel : label}</p>
-        {noteText && <p className="text-xs text-muted-foreground mt-0.5">{noteText}</p>}
-      </div>
-      <p className={`shrink-0 font-mono-nums ${strong ? 'text-lg font-black' : 'text-sm font-bold'}`} dir="ltr">{shown}</p>
-    </div>
-  );
-};
-
-const SummaryBlock: React.FC<{ title: string; icon: any; children: React.ReactNode }> = ({ title, icon: Icon, children }) => (
-  <div className="admin-card p-5">
-    <h3 className="text-sm font-bold mb-3 flex items-center gap-2 pb-3 border-b border-border/50">
-      <Icon className="w-4 h-4 text-primary" /> {title}
-    </h3>
-    <div className="divide-y divide-border/40">{children}</div>
-  </div>
-);
-
-const SummaryCard: React.FC<{ label: string; note: string; value: number; tone: 'primary' | 'emerald' }> = ({ label, note, value, tone }) => (
-  <div className={`admin-card p-6 ${tone === 'emerald' ? 'bg-emerald-500/10' : 'bg-primary/10'}`}>
-    <p className={`text-sm font-bold ${tone === 'emerald' ? 'text-emerald-700' : 'text-primary'}`}>{label}</p>
-    <p className={`text-2xl font-black font-mono-nums mt-1 ${tone === 'emerald' ? 'text-emerald-600' : 'text-primary'}`} dir="ltr">
-      {formatCurrency(value)} <span className="text-xs">ج.م</span>
-    </p>
-    <p className="text-xs text-muted-foreground mt-1">{note}</p>
-  </div>
-);
 
 
 // Arabic month names with Latin digits, so every number on the page reads the
