@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { api } from '@/lib/api';
-import { generateVerificationCode } from '@/lib/ids';
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Save, X, Package, Phone, MapPin, BadgeDollarSign, MessageSquare, Loader2, ArrowRight } from 'lucide-react';
@@ -47,7 +46,6 @@ const SellerCreateShipmentPage = () => {
     
     try {
       const trackingId = await api.shipments.nextTrackingId();
-      const verificationCode = generateVerificationCode();
       
       const newShipmentData = {
         trackingId,
@@ -63,7 +61,6 @@ const SellerCreateShipmentPage = () => {
         courierId: null,
         sellerId: sellerProfile.id,
         createdBy: user?.id,
-        verificationCode,
         notes: formData.notes,
       };
 

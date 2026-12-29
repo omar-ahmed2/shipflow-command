@@ -4,7 +4,6 @@ import { useTheme } from '@/context/ThemeContext';
 import { useAuth } from '@/context/AuthContext';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
-import { generateVerificationCode } from '@/lib/ids';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -57,12 +56,10 @@ const CreateShipmentPage: React.FC = () => {
     
     try {
       const trackingId = await api.shipments.nextTrackingId();
-      const verificationCode = generateVerificationCode();
       const status = form.courierId && form.courierId !== 'none' ? 'assigned' : 'pending';
 
       const newShipment = await api.shipments.create({
         trackingId, 
-        verificationCode,
         customerName: form.customerName, 
         customerPhone: form.customerPhone,
         address: form.address, 

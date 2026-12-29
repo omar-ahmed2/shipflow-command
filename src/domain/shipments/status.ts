@@ -31,6 +31,21 @@ export const ALLOWED_TRANSITIONS: Record<UserRole, Partial<Record<ShipmentStatus
   seller: {},
 };
 
+/** المسار المعتاد لأي شحنة: من التسجيل لحد التسليم أو الرجوع. */
+export const STANDARD_FLOW: Partial<Record<ShipmentStatus, ShipmentStatus[]>> = {
+  pending: ['assigned', 'cancelled'],
+  assigned: ['out_for_delivery', 'cancelled', 'returned'],
+  out_for_delivery: ['delivered', 'returned'],
+};
+
+/**
+ * هل ده انتقال في المسار المعتاد؟
+ * المشرف مسموح له بأي انتقال (عشان يصلّح غلطة)، لكن اللي بره المسار
+ * بيتسجل في سجل الشحنة على إنه تغيير إداري، مش بيتنفذ في صمت.
+ */
+export const isStandardTransition = (from: ShipmentStatus, to: ShipmentStatus): boolean =>
+  STANDARD_FLOW[from]?.includes(to) ?? false;
+
 export const canTransition = (role: UserRole, from: ShipmentStatus, to: ShipmentStatus): boolean => {
   if (role === 'admin') return true;
   return ALLOWED_TRANSITIONS[role]?.[from]?.includes(to) ?? false;

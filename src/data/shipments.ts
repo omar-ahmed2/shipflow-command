@@ -85,6 +85,9 @@ export const shipments = {
       notes: shipment.notes
     };
     
+    // الكود ليه default في الداتابيز؛ لو مبعتناهوش بيتولّد هناك
+    if (!(dbShipment as any).verification_code) delete (dbShipment as any).verification_code;
+
     const { data, error } = await supabase.from('shipments').insert(dbShipment).select().single();
     if (error) throw error;
     return mapShipment(data);

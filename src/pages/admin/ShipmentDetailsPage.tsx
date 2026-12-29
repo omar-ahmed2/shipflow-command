@@ -5,7 +5,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { now } from '@/lib/dates';
-import { SHIPMENT_STATUSES } from '@/domain/shipments/status';
+import { SHIPMENT_STATUSES, isStandardTransition } from '@/domain/shipments/status';
 import type { ShipmentStatus } from '@/domain/types';
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { FinanceBadge } from '@/components/shared/FinanceBadge';
@@ -99,10 +99,16 @@ const ShipmentDetailsPage: React.FC = () => {
         await api.shipments.update(shipment.id, updates);
       }
 
+      // تغيير بره المسار المعتاد مسموح للمشرف، بس بيتكتب صريح في السجل
+      const overrideNote =
+        newStatus && newStatus !== shipment.status && !isStandardTransition(shipment.status as any, newStatus as any)
+          ? `تغيير إداري خارج المسار المعتاد (${shipment.status} ← ${newStatus})`
+          : undefined;
+
       await api.shipments.addEvent({
         shipmentId: shipment.id, 
         status: targetStatus,
-        notes: trimmedNote || undefined, 
+        notes: [overrideNote, trimmedNote].filter(Boolean).join(' — ') || undefined, 
         actor: user?.id || null, 
         actorRole: 'admin'
       });
