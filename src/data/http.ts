@@ -13,7 +13,7 @@ type ConnectionError = {
 }
 
 // Check if error is connection-related
-function isConnectionError(error: any): boolean {
+export function isConnectionError(error: any): boolean {
   if (!error) return false
   const message = error.message?.toLowerCase() || ''
   const code = error.code?.toLowerCase() || ''
@@ -30,7 +30,7 @@ function isConnectionError(error: any): boolean {
 }
 
 // Retry logic with exponential backoff
-async function withRetry<T>(
+export async function withRetry<T>(
   fn: () => Promise<T>,
   maxRetries: number = 3,
   baseDelay: number = 1000
@@ -64,7 +64,7 @@ async function withRetry<T>(
 }
 
 // Optimized query wrapper with caching
-async function withCacheAndRetry<T>(
+export async function withCacheAndRetry<T>(
   fn: () => Promise<T>,
   cacheKey: string,
   ttl: number = 30000,
