@@ -50,6 +50,17 @@ export const finance = {
       cashInHand: n(data.cash_in_hand),
     };
   },
+  // تسوية التاجر بتحصل على السيرفر: الدالة بتحسب المستحق وبتقفل الشحنات
+  // وبتسجل التسوية في معاملة واحدة، فمستحيل تنصف-تتنفذ.
+  settleSeller: async (sellerId: string, shipmentIds: string[]) => {
+    const { data, error } = await (supabase as any).rpc('settle_seller', {
+      p_seller_id: sellerId,
+      p_shipment_ids: shipmentIds,
+    });
+    if (error) throw error;
+    if (data && data.success === false) throw new Error(data.error || 'تعذر إتمام التسوية');
+    return data as any;
+  },
   settleCourier: async (courierId: string, shipmentIds: string[], companyShare: number, courierShare: number) => {
     const { data, error } = await (supabase as any).rpc('settle_courier', {
       p_courier_id: courierId,

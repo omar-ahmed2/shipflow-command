@@ -131,31 +131,25 @@ const SettlementsPage: React.FC = () => {
     };
 
     const handleSellerSettle = async (seller: any) => {
-        if (seller.pendingAmount === 0 && seller.pendingSettlements.length === 0) return toast.info("لا توجد مستحقات للتاجر حالياً.");
+        if (seller.pendingSettlements.length === 0) return toast.info("لا توجد مستحقات للتاجر حالياً.");
         setIsSettling(seller.id);
 
         try {
             const shipmentIds = seller.pendingSettlements.map((s: Shipment) => s.id);
-            await api.shipments.bulkUpdate(shipmentIds, { sellerSettled: true, updatedAt: now() });
+            const result = await api.finance.settleSeller(seller.id, shipmentIds);
+            const amount = Number(result?.amount ?? seller.pendingAmount);
 
-            await api.settlements.create({
-                sellerId: seller.id,
-                amount: seller.pendingAmount,
-                shipmentCount: seller.pendingSettlements.length,
-                date: now(),
-                adminId: user?.id || 'admin',
-                adminName: user?.name || 'Admin'
-            });
-
-            if (seller.pendingAmount >= 0) {
-                toast.success(`تم تسوية ${formatCurrency(seller.pendingAmount)} ج لـ ${seller.storeName}`);
+            if (amount >= 0) {
+                toast.success(`تم تسوية ${formatCurrency(amount)} ج لـ ${seller.storeName}`);
             } else {
-                toast.success(`تم تحصيل ${formatCurrency(Math.abs(seller.pendingAmount))} ج من ${seller.storeName} نظير شحنات مدفوعة/مرتجعة`);
+                toast.success(`تم تحصيل ${formatCurrency(Math.abs(amount))} ج من ${seller.storeName} نظير شحنات مدفوعة/مرتجعة`);
             }
             queryClient.invalidateQueries({ queryKey: ['shipments'] });
             queryClient.invalidateQueries({ queryKey: ['settlements'] });
-        } catch (error) {
-            toast.error('حدث خطأ أثناء التسوية');
+            queryClient.invalidateQueries({ queryKey: ['merchant-due'] });
+            queryClient.invalidateQueries({ queryKey: ['finance-summary'] });
+        } catch (error: any) {
+            toast.error(error?.message || 'حدث خطأ أثناء التسوية');
         } finally {
             setIsSettling(null);
         }
