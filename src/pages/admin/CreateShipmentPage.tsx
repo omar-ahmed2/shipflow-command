@@ -14,8 +14,8 @@ import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { motion } from 'framer-motion';
 import { pageVariants } from '@/animations/variants';
+import ShipmentCustomerFields from '@/features/shipments/components/ShipmentCustomerFields';
 
-const GOVERNORATES = ['القاهرة', 'الجيزة', 'الإسكندرية', 'الشرقية', 'الدقهلية', 'البحيرة', 'المنوفية', 'الغربية', 'كفر الشيخ', 'القليوبية', 'بني سويف', 'الفيوم', 'المنيا', 'أسيوط', 'سوهاج', 'قنا', 'الأقصر', 'أسوان', 'البحر الأحمر', 'الوادي الجديد', 'مطروح', 'شمال سيناء', 'جنوب سيناء', 'بورسعيد', 'السويس', 'الإسماعيلية', 'دمياط'];
 
 const CreateShipmentPage: React.FC = () => {
   const { t } = useTheme();
@@ -119,34 +119,7 @@ const CreateShipmentPage: React.FC = () => {
       <h2 className="text-xl font-bold mb-6">{t.createShipment}</h2>
       <form onSubmit={handleSubmit}>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="admin-card p-6 space-y-4">
-            <h3 className="font-semibold text-sm mb-2">{t.customerInfo}</h3>
-            <div>
-              <Label>{t.customerName} *</Label>
-              <Input value={form.customerName} onChange={e => update('customerName', e.target.value)} className="rounded-xl mt-1" required />
-            </div>
-            <div>
-              <Label>{t.customerPhone} *</Label>
-              <Input value={form.customerPhone} onChange={e => update('customerPhone', e.target.value)} placeholder="01XXXXXXXXX" className="rounded-xl mt-1 font-mono-nums" required />
-            </div>
-            <div>
-              <Label>{t.address} *</Label>
-              <Textarea value={form.address} onChange={e => update('address', e.target.value)} className="rounded-xl mt-1" required />
-            </div>
-            <div>
-              <Label>{t.governorate} *</Label>
-              <Select value={form.governorate} onValueChange={v => update('governorate', v)}>
-                <SelectTrigger className="rounded-xl mt-1"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {GOVERNORATES.map(g => <SelectItem key={g} value={g}>{g}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            </div>
-            <div>
-              <Label>{t.city} *</Label>
-              <Input value={form.city} onChange={e => update('city', e.target.value)} className="rounded-xl mt-1" required />
-            </div>
-          </div>
+          <ShipmentCustomerFields form={form} update={update} />
 
           <div className="admin-card p-6 space-y-4">
             <h3 className="font-semibold text-sm mb-2">{t.shipmentInfo}</h3>
