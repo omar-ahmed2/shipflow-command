@@ -7,7 +7,8 @@ import { StatusBadge } from '@/components/shared/StatusBadge';
 import { FinanceBadge } from '@/components/shared/FinanceBadge';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
-import { Plus, Search, X, Trash2, Eye, Loader2, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
+import TablePagination from '@/components/shared/TablePagination';
+import { Plus, Search, X, Trash2, Eye, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -18,20 +19,6 @@ import { motion } from 'framer-motion';
 import { pageVariants } from '@/animations/variants';
 
 const STATUSES: string[] = ['pending', 'assigned', 'out_for_delivery', 'delivered', 'returned', 'cancelled'];
-const PAGE_SIZE_OPTIONS = [15, 25, 50, 100];
-
-const getPageNumbers = (current: number, total: number): (number | 'ellipsis')[] => {
-  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
-  const pages: (number | 'ellipsis')[] = [1];
-  const start = Math.max(2, current - 1);
-  const end = Math.min(total - 1, current + 1);
-  if (start > 2) pages.push('ellipsis');
-  for (let i = start; i <= end; i++) pages.push(i);
-  if (end < total - 1) pages.push('ellipsis');
-  pages.push(total);
-  return pages;
-};
-
 const ShipmentsPage: React.FC = () => {
   const { t, lang } = useTheme();
   const navigate = useNavigate();
@@ -88,9 +75,6 @@ const ShipmentsPage: React.FC = () => {
     if (page > totalPages) setPage(totalPages);
   }, [page, totalPages]);
 
-  const startItem = filtered.length === 0 ? 0 : (safePage - 1) * pageSize + 1;
-  const endItem = Math.min(safePage * pageSize, filtered.length);
-  const pageNumbers = useMemo(() => getPageNumbers(safePage, totalPages), [safePage, totalPages]);
 
   const getCourierName = (id: string | null) => {
     if (!id) return '—';
@@ -292,99 +276,14 @@ const ShipmentsPage: React.FC = () => {
           </div>
         )}
 
-        {/* Pagination */}
-        {filtered.length > 0 && (
-          <div className="p-4 flex flex-col sm:flex-row items-center justify-between gap-3 border-t bg-muted/10">
-            <div className="flex items-center gap-3 text-xs text-muted-foreground">
-              <span>
-                عرض <span className="font-bold text-foreground font-mono-nums">{startItem}–{endItem}</span> من أصل{' '}
-                <span className="font-bold text-foreground font-mono-nums">{filtered.length}</span> شحنة
-              </span>
-              <Select
-                value={String(pageSize)}
-                onValueChange={(val) => {
-                  setPageSize(Number(val));
-                  setPage(1);
-                }}
-              >
-                <SelectTrigger className="h-8 w-[90px] rounded-lg text-xs">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {PAGE_SIZE_OPTIONS.map((size) => (
-                    <SelectItem key={size} value={String(size)}>
-                      {size} / صفحة
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            {totalPages > 1 && (
-              <div className="flex items-center gap-1">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="w-8 h-8 p-0 rounded-lg"
-                  disabled={safePage === 1}
-                  onClick={() => setPage(1)}
-                  title="الصفحة الأولى"
-                >
-                  <ChevronsRight className="w-4 h-4" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="w-8 h-8 p-0 rounded-lg"
-                  disabled={safePage === 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  title="السابق"
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </Button>
-
-                {pageNumbers.map((item, idx) =>
-                  item === 'ellipsis' ? (
-                    <span key={`ellipsis-${idx}`} className="px-1.5 text-xs text-muted-foreground select-none">
-                      ...
-                    </span>
-                  ) : (
-                    <Button
-                      key={item}
-                      variant={safePage === item ? 'default' : 'ghost'}
-                      size="sm"
-                      className="min-w-8 h-8 px-2 rounded-lg font-mono-nums text-xs"
-                      onClick={() => setPage(item)}
-                    >
-                      {item}
-                    </Button>
-                  )
-                )}
-
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="w-8 h-8 p-0 rounded-lg"
-                  disabled={safePage === totalPages}
-                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  title="التالي"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="w-8 h-8 p-0 rounded-lg"
-                  disabled={safePage === totalPages}
-                  onClick={() => setPage(totalPages)}
-                  title="الصفحة الأخيرة"
-                >
-                  <ChevronsLeft className="w-4 h-4" />
-                </Button>
-              </div>
-            )}
-          </div>
-        )}
+        <TablePagination
+          page={safePage}
+          pageSize={pageSize}
+          totalItems={filtered.length}
+          onPageChange={setPage}
+          onPageSizeChange={(size) => { setPageSize(size); setPage(1); }}
+          itemLabel="شحنة"
+        />
       </div>
 
       <ConfirmDialog open={!!deleteId} onOpenChange={() => setDeleteId(null)} title={t.confirmDelete} description={t.deleteWarning} onConfirm={handleDelete} />
