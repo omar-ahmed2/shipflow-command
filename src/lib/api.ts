@@ -15,6 +15,8 @@ import { users } from '@/data/users';
 import { notifications } from '@/data/notifications';
 import { settings } from '@/data/settings';
 import { batch } from '@/data/batch';
+import { auth } from '@/data/auth';
+import { stats } from '@/data/stats';
 
 export { invalidateCache } from '@/data/http';
 
@@ -29,4 +31,6 @@ export const api = {
   notifications,
   settings,
   batch,
+  auth,
+  stats,
 };

@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
-import { supabase } from '@/lib/supabase';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { Button } from '@/components/ui/button';
@@ -41,7 +40,7 @@ const CourierProfilePage: React.FC = () => {
 
     setIsUpdating(true);
     try {
-      const { error } = await supabase.auth.updateUser({ password: newPwd });
+      const { error } = await api.auth.updatePassword(newPwd);
       if (error) throw error;
       setNewPwd(''); setConfPwd('');
       toast.success(t.passwordChanged);

@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useTheme } from '@/context/ThemeContext';
 import { useAuth } from '@/context/AuthContext';
-import { supabase } from '@/lib/supabase';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { Button } from '@/components/ui/button';
@@ -36,21 +35,12 @@ const SettingsPage: React.FC = () => {
     }
   }, [serverCompany]);
 
-  const { data: shipmentsCount = 0 } = useQuery<number>({ 
-    queryKey: ['shipments', 'count'], 
-    queryFn: async () => {
-        const { count } = await supabase.from('shipments').select('*', { count: 'exact', head: true });
-        return count || 0;
-    }
+  const { data: counts = { shipments: 0, couriers: 0 } } = useQuery<{ shipments: number; couriers: number }>({
+    queryKey: ['counts'],
+    queryFn: () => api.stats.counts(),
   });
-
-  const { data: couriersCount = 0 } = useQuery<number>({ 
-    queryKey: ['couriers', 'count'], 
-    queryFn: async () => {
-        const { count } = await supabase.from('couriers').select('*', { count: 'exact', head: true });
-        return count || 0;
-    }
-  });
+  const shipmentsCount = counts.shipments;
+  const couriersCount = counts.couriers;
 
   const settingsTabs = [
     { id: 'general', label: t.general, icon: Settings2 },
@@ -81,7 +71,7 @@ const SettingsPage: React.FC = () => {
 
     setIsSaving(true);
     try {
-      const { error } = await supabase.auth.updateUser({ password: newPwd });
+      const { error } = await api.auth.updatePassword(newPwd);
       if (error) throw error;
       
       setNewPwd(''); setConfPwd('');

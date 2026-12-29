@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { supabase } from '@/lib/supabase';
+import { api } from '@/lib/api';
 import type { Tables } from '@/types/supabase';
 
 type UserProfile = Tables<'users'>;
@@ -26,30 +26,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const fetchProfile = useCallback(async (userId: string) => {
     try {
-      const { data: profile, error } = await supabase
-        .from('users')
-        .select('*')
-        .eq('id', userId)
-        .single();
-
-      if (error) throw error;
-      setUser(profile);
-
-      if (profile.role === 'courier') {
-        const { data: courier, error: cError } = await supabase
-          .from('couriers')
-          .select('*')
-          .eq('user_id', userId)
-          .single();
-        if (!cError) setCourierProfile(courier);
-      } else if (profile.role === 'seller') {
-        const { data: seller, error: sError } = await supabase
-          .from('sellers')
-          .select('*')
-          .eq('user_id', userId)
-          .single();
-        if (!sError) setSellerProfile(seller);
-      }
+      const profile = await api.auth.loadProfile(userId);
+      setUser(profile.user);
+      setCourierProfile(profile.courierProfile);
+      setSellerProfile(profile.sellerProfile);
     } catch (err) {
       console.error('Error fetching profile:', err);
       setUser(null);
@@ -62,7 +42,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   useEffect(() => {
     // Check active sessions and sets the user
-    supabase.auth.getSession().then(({ data: { session } }) => {
+    api.auth.getSession().then(({ data: { session } }) => {
       if (session) {
         fetchProfile(session.user.id);
       } else {
@@ -71,7 +51,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
 
     // Listen for changes on auth state (logged in, signed out, etc.)
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
+    const { data: { subscription } } = api.auth.onAuthStateChange(async (_event, session) => {
       if (session) {
         fetchProfile(session.user.id);
       } else {
@@ -86,13 +66,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [fetchProfile]);
 
   const login = useCallback(async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    const { error } = await api.auth.signIn(email, password);
     if (error) return { success: false, error: error.message };
     return { success: true };
   }, []);
 
   const logout = useCallback(async () => {
-    await supabase.auth.signOut();
+    await api.auth.signOut();
   }, []);
 
   return (
