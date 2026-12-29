@@ -6,6 +6,9 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { now } from '@/lib/dates';
 import { SHIPMENT_STATUSES, isStandardTransition } from '@/domain/shipments/status';
+import { STATUS_LABELS_AR } from '@/domain/shipments/labels';
+import ShipmentLabel from '@/features/shipments/components/ShipmentLabel';
+import ShipmentTimeline from '@/features/shipments/components/ShipmentTimeline';
 import type { ShipmentStatus } from '@/domain/types';
 import { StatusBadge } from '@/components/shared/StatusBadge';
 import { FinanceBadge } from '@/components/shared/FinanceBadge';
@@ -15,7 +18,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Phone, MapPin, Package, Copy, QrCode, Printer, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { formatDateTime, formatCurrency } from '@/utils/formatters';
+import { formatCurrency } from '@/utils/formatters';
 import { motion } from 'framer-motion';
 import { pageVariants } from '@/animations/variants';
 import QRCode from 'react-qr-code';
@@ -70,20 +73,6 @@ const ShipmentDetailsPage: React.FC = () => {
   const senderName = seller?.storeName || 'شركة ELMona Shipping - المركز الرئيسي';
   const senderPhone = seller?.phone || '+201012345678';
 
-  const STATUS_LABELS_AR: Record<string, string> = {
-    assigned: 'تم تعيين مندوب لها',
-    out_for_delivery: 'جاري توصيلها الآن',
-    delivered: 'تم تسليمها للعميل بنجاح ✓',
-    returned: 'تم إرجاعها',
-    cancelled: 'تم إلغاؤها',
-    pending: 'قيد الانتظار',
-  };
-
-  const ACTOR_ROLE_LABELS: Record<string, string> = {
-    admin: 'الشركة / الإدارة',
-    courier: 'المندوب',
-    seller: 'المتجر',
-  };
 
   const handleUpdateStatus = async () => {
     const trimmedNote = note.trim();
@@ -198,103 +187,13 @@ const ShipmentDetailsPage: React.FC = () => {
   return (
     <motion.div variants={pageVariants} initial="initial" animate="animate" className="max-w-5xl mx-auto">
       
-      <style>{`
-        @media print {
-          body * {
-            visibility: hidden;
-          }
-          #print-section, #print-section * {
-            visibility: visible;
-          }
-          #print-section {
-            position: absolute;
-            left: 0;
-            top: 0;
-            width: 100%;
-            height: 100%;
-            padding: 0mm !important;
-            margin: 0 !important;
-            background: white !important;
-          }
-          #print-section p, #print-section h1, #print-section h2, #print-section h3, #print-section span, #print-section div {
-            color: black !important;
-          }
-          @page {
-            margin: 0;
-          }
-        }
-      `}</style>
-
-      {/* --- PRINT ONLY AWB --- */}
-      <div id="print-section" className="hidden print:block font-sans absolute top-0 left-0 w-full min-h-screen bg-white z-[9999]" dir="rtl">
-        <div className="w-full max-w-[100mm] mx-auto bg-white border-[3px] border-black p-4 flex flex-col gap-3 min-h-[150mm] pb-8">
-          
-          {/* Header */}
-          <div className="flex justify-between items-center border-b-[3px] border-black pb-3">
-            <div className="flex items-center gap-2">
-              <img src="/ELMona Shipping.jpeg" className="w-14 h-14 object-contain" style={{ mixBlendMode: 'multiply' }} />
-              <div>
-                <h1 className="text-3xl font-black uppercase tracking-tighter leading-none">ELMona</h1>
-                <p className="text-xs font-bold tracking-[0.2em] text-primary">SHIPPING</p>
-              </div>
-            </div>
-            <p className="text-xs font-bold text-left italic">شحن قياسي / Standard Delivery</p>
-          </div>
-          <div className="text-left border-2 border-black p-1">
-            <p className="text-xs font-bold text-center">التاريخ ({formatDateTime(shipment.createdAt, lang).split(' ')[0]})</p>
-            <div className="flex items-center justify-center p-1 mt-1">
-              <p className="text-xs font-mono font-bold tracking-widest">{shipment.trackingId}</p>
-            </div>
-          </div>
-
-          {/* Seller / Sender */}
-          <div className="border-[2px] border-black flex flex-col mt-2">
-             <div className="bg-black text-white px-2 py-0.5 text-xs font-bold">الراسل (Sender)</div>
-             <div className="p-2 leading-tight">
-               <p className="text-sm font-black">{senderName}</p>
-               <p className="text-xs mt-1 font-mono font-bold">TEL: {senderPhone}</p>
-             </div>
-          </div>
-
-          {/* Customer / Receiver */}
-          <div className="border-[3px] border-black flex flex-col mt-2">
-             <div className="bg-black text-white px-2 py-1 text-xs font-bold leading-none">المرسَل إليه (Receiver) - محافظة {shipment.governorate}</div>
-             <div className="p-3 leading-relaxed">
-               <p className="text-xl font-black mb-1">{shipment.customerName}</p>
-               <p className="text-base font-bold">{shipment.address}</p>
-               <p className="text-sm font-bold mt-1 text-gray-800">{shipment.city} — {shipment.governorate}</p>
-               <div className="mt-3 border-t-2 border-dashed border-gray-400 pt-2 flex flex-col">
-                  <span className="text-xs text-gray-600 font-bold">رقم الهاتف للتواصل:</span>
-                  <span className="font-mono text-2xl font-black tracking-wider leading-none mt-1">{shipment.customerPhone}</span>
-               </div>
-             </div>
-          </div>
-
-          {/* Financials & Courier */}
-          <div className="flex gap-2 mt-2">
-            <div className="border-[3px] border-black flex-[2] flex flex-col items-center justify-center py-4 relative">
-              <span className="absolute top-0 right-0 bg-black text-white text-xs px-2 py-0.5 font-bold">المبلغ المطلوب عند الاستلام</span>
-              {shipment.paymentType === 'COD' ? (
-                <p className="text-3xl font-black tracking-tight mt-2">{formatCurrency(shipment.price + (shipment.shippingFee || 0))} <span className="text-sm font-bold">EGP</span></p>
-              ) : (
-                <p className="text-2xl font-black mt-2">خالص (مدفوع مسبقاً)</p>
-              )}
-            </div>
-            
-            <div className="border-[3px] border-black flex-1 flex flex-col items-center justify-center p-2 text-center">
-              <p className="text-xs font-bold mb-1 border-b border-black pb-1 w-full uppercase">المندوب</p>
-              <p className="text-sm font-black leading-tight mt-1">{courierName}</p>
-            </div>
-          </div>
-
-          {/* no PIN on the printed label: the courier must not see it */}
-
-          <div className="mt-auto pt-6 text-center">
-            <p className="text-xs font-bold">يرجى التأكد من استلام الشحنة بحالتها السليمة.</p>
-            <p className="text-[9px] font-mono font-bold mt-1">Generated by ELMona Shipping System ™</p>
-          </div>
-        </div>
-      </div>
+      <ShipmentLabel
+        shipment={shipment}
+        courierName={courierName}
+        senderName={senderName}
+        senderPhone={senderPhone}
+        lang={lang}
+      />
       <div className="flex items-center gap-2 mb-6">
         <Button variant="ghost" size="sm" onClick={() => navigate('/shipments')}>← {t.shipments}</Button>
         <span className="text-muted-foreground">/</span>
@@ -435,41 +334,7 @@ const ShipmentDetailsPage: React.FC = () => {
         </div>
 
         {/* Right - Timeline */}
-        <div className="lg:col-span-2">
-          <div className="admin-card p-6">
-            <h3 className="font-semibold text-sm mb-4">{t.timeline}</h3>
-            {eventsLoading ? (
-              <div className="flex justify-center p-4">
-                <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
-              </div>
-            ) : events.length === 0 ? (
-              <p className="text-sm text-muted-foreground">{t.noDataYet}</p>
-            ) : (
-              <div className="space-y-4">
-                {events.map((event, i) => (
-                  <motion.div key={event.id} className="flex gap-3"
-                    initial={{ opacity: 0, x: -10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: i * 0.05 }}>
-                    <div className="flex flex-col items-center">
-                      <div className={`w-3 h-3 rounded-full ${i === 0 ? 'bg-primary' : 'bg-muted-foreground/30'}`} />
-                      {i < events.length - 1 && <div className="w-px flex-1 bg-border mt-1" />}
-                    </div>
-                    <div className="pb-4">
-                      <StatusBadge status={event.status as any} />
-                      {event.notes && <p className="text-xs text-foreground bg-muted/50 rounded-lg px-2.5 py-1.5 mt-1.5 whitespace-pre-wrap">{event.notes}</p>}
-                      <div className="flex items-center gap-2 mt-1 text-xs text-muted-foreground">
-                        <span className="font-medium">{ACTOR_ROLE_LABELS[event.actorRole] || event.actorRole || 'النظام'}</span>
-                        <span>•</span>
-                        <span>{formatDateTime(event.timestamp, lang)}</span>
-                      </div>
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
+        <ShipmentTimeline events={events} loading={eventsLoading} lang={lang} />
       </div>
     </motion.div>
   );
