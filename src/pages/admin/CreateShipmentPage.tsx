@@ -4,7 +4,7 @@ import { useTheme } from '@/context/ThemeContext';
 import { useAuth } from '@/context/AuthContext';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
-import { generateTrackingId, generateVerificationCode } from '@/lib/ids';
+import { generateVerificationCode } from '@/lib/ids';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -56,8 +56,7 @@ const CreateShipmentPage: React.FC = () => {
     setIsSubmitting(true);
     
     try {
-      const todayCount = await api.shipments.getTodayCount();
-      const trackingId = generateTrackingId('Elmona', todayCount + 1);
+      const trackingId = await api.shipments.nextTrackingId();
       const verificationCode = generateVerificationCode();
       const status = form.courierId && form.courierId !== 'none' ? 'assigned' : 'pending';
 

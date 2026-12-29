@@ -91,6 +91,13 @@ export const shipments = {
   },
   // التسليم بيتحقق منه على السيرفر: الدالة بتقارن الكود وتحوّل الحالة
   // وتكتب الحدث في معاملة واحدة. الشاشة مش بتقرر حاجة.
+  // رقم البوليصة بيتولّد في الداتابيز، مش في المتصفح
+  nextTrackingId: async (): Promise<string> => {
+    const { data, error } = await (supabase as any).rpc('next_tracking_id');
+    if (error) throw error;
+    return data as string;
+  },
+
   deliver: async (shipmentId: string, code: string, note?: string) => {
     const { data, error } = await (supabase as any).rpc('deliver_shipment', {
       p_shipment_id: shipmentId,
