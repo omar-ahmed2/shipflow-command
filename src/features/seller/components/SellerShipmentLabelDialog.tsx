@@ -2,7 +2,7 @@ import React from 'react';
 import { Printer, X, CheckCircle, Package } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
-import { formatCurrency } from '@/utils/formatters';
+import { formatCurrency, formatDate } from '@/utils/formatters';
 import type { Shipment } from '@/domain/types';
 
 interface SellerShipmentLabelDialogProps {
