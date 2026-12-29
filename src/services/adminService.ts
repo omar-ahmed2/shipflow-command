@@ -2,7 +2,7 @@ import { supabase } from '@/lib/supabase';
 
 export interface CreateUserParams {
   email: string;
-  password?: string;
+  password: string;
   name: string;
   role: 'courier' | 'seller';
   phone: string;
@@ -19,11 +19,14 @@ export const adminService = {
    * Create a new user - tries Edge Function first, falls back to direct creation
    */
   createUser: async (params: CreateUserParams) => {
+    if (!params.password || params.password.trim().length < 6) {
+      throw new Error('كلمة المرور مطلوبة ولازم تكون 6 حروف على الأقل');
+    }
     try {
       // Use RPC directly as it's more reliable for this setup
       const { data: rpcResult, error: rpcError } = await supabase.rpc('create_user_complete', {
         p_email: params.email,
-        p_password: params.password || '12345678',
+        p_password: params.password,
         p_name: params.name,
         p_role: params.role,
         p_phone: params.phone || null,
@@ -59,7 +62,6 @@ export const adminService = {
           email: params.email,
           role: params.role,
           name: params.name,
-          tempPassword: params.password ? undefined : '12345678'
         }
       };
     } catch (err: any) {

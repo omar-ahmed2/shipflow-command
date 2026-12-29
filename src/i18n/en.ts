@@ -11,8 +11,6 @@ export const en = {
   contactAdmin: "Contact the admin to get an account",
   loggingIn: "Signing in...",
   welcomeBack: "Welcome back 👋",
-  testCredentials: "Test Credentials",
-  adminCredentials: "Admin: omar@gmail.com / omar2004",
   systemName: "ELMona Shipping",
   systemDesc: "Internal Shipping Management System",
   dashboard: "Dashboard",

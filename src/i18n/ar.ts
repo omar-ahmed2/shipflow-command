@@ -12,8 +12,6 @@ export const ar = {
   contactAdmin: "للحصول على حساب تواصل مع المشرف",
   loggingIn: "جاري الدخول...",
   welcomeBack: "مرحباً بعودتك 👋",
-  testCredentials: "بيانات الاختبار",
-  adminCredentials: "المشرف: omar@gmail.com / omar2004",
   // System
   systemName: "ELMona Shipping",
   systemDesc: "نظام إدارة الشحن والخدمات اللوجستية ",
