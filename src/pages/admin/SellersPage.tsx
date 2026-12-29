@@ -8,7 +8,7 @@ import { Plus, Search, Store, Grid3X3, List, ExternalLink, Loader2, Eye, EyeOff 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import AddSellerDialog from '@/features/sellers/components/AddSellerDialog';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
 import { formatCurrency } from '@/utils/formatters';
@@ -225,46 +225,17 @@ const SellersPage: React.FC = () => {
         </div>
       )}
 
-      {/* Add Seller Modal */}
-      <Dialog open={modalOpen} onOpenChange={setModalOpen}>
-        <DialogContent className="max-w-md">
-          <DialogHeader><DialogTitle>{t.addSeller || 'إضافة متجر'}</DialogTitle></DialogHeader>
-          <div className="space-y-3">
-            <div><Label>{t.sellerName || 'اسم المتجر'} *</Label><Input value={form.storeName} onChange={e => updateForm('storeName', e.target.value)} disabled={isCreating} className="rounded-xl mt-1" /></div>
-            <div><Label>{t.phone} *</Label><Input value={form.phone} onChange={e => updateForm('phone', e.target.value)} disabled={isCreating} className="rounded-xl mt-1" /></div>
-            <div><Label>{t.address}</Label><Input value={form.address} onChange={e => updateForm('address', e.target.value)} disabled={isCreating} className="rounded-xl mt-1" /></div>
-            <hr />
-            <p className="text-xs text-muted-foreground">{t.loginDesc}</p>
-            <div><Label>{t.email} *</Label><Input type="email" value={form.email} onChange={e => updateForm('email', e.target.value)} disabled={isCreating} className="rounded-xl mt-1" /></div>
-            <div>
-              <Label>{t.password} *</Label>
-              <div className="relative mt-1">
-                <Input 
-                  type={showPassword ? "text" : "password"} 
-                  value={form.password} 
-                  onChange={e => updateForm('password', e.target.value)} 
-                  disabled={isCreating} 
-                  className="rounded-xl pe-10" 
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute end-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
-              </div>
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="ghost" onClick={() => setModalOpen(false)} disabled={isCreating}>{t.cancel}</Button>
-            <Button onClick={handleCreate} disabled={isCreating} className="rounded-xl">
-              {isCreating ? <Loader2 className="w-4 h-4 animate-spin me-2" /> : <Plus className="w-4 h-4 me-2" />}
-              {t.addSeller || 'إضافة متجر'}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <AddSellerDialog
+        open={modalOpen}
+        onOpenChange={setModalOpen}
+        form={form}
+        onChange={updateForm}
+        onCreate={handleCreate}
+        isCreating={isCreating}
+        showPassword={showPassword}
+        onTogglePassword={() => setShowPassword(!showPassword)}
+        t={t}
+      />
     </div>
   );
 };
