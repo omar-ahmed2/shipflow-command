@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AddSellerDialog from '@/features/sellers/components/AddSellerDialog';
+import SellersTable from '@/features/sellers/components/SellersTable';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
 import { formatCurrency } from '@/utils/formatters';
@@ -189,40 +190,7 @@ const SellersPage: React.FC = () => {
           })}
         </div>
       ) : (
-        <div className="admin-card overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead><tr className="border-b bg-muted/30">
-              <th className="p-3 text-start font-medium">{t.sellerName || 'اسم المتجر'}</th>
-              <th className="p-3 text-start font-medium">{t.phone}</th>
-              <th className="p-3 text-start font-medium">الشحنات</th>
-              <th className="p-3 text-start font-medium">فلوس شحناته اللي اتسلمت</th>
-              <th className="p-3"></th>
-            </tr></thead>
-            <tbody>{filtered.map(s => {
-              const stats = getSellerStats(s.id);
-              return (
-                <tr key={s.id} className="border-b hover:bg-muted/30">
-                  <td className="p-3">
-                    <button 
-                      className="font-medium hover:text-primary hover:underline transition-colors"
-                      onClick={() => navigate(`/sellers/${s.id}`)}
-                    >
-                      {s.storeName}
-                    </button>
-                  </td>
-                  <td className="p-3 font-mono-nums">{s.phone}</td>
-                  <td className="p-3 font-mono-nums">{stats.total}</td>
-                  <td className="p-3 font-bold text-emerald-600">{formatCurrency(stats.pendingAmount)} ج</td>
-                  <td className="p-3 text-end">
-                    <Button variant="outline" size="sm" onClick={() => navigate(`/sellers/${s.id}`)}>
-                      <ExternalLink className="w-4 h-4 me-2"/> {t.viewProfile}
-                    </Button>
-                  </td>
-                </tr>
-              );
-            })}</tbody>
-          </table>
-        </div>
+        <SellersTable sellers={filtered} getStats={getSellerStats} />
       )}
 
       <AddSellerDialog
