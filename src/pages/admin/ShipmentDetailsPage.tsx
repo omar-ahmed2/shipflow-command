@@ -63,20 +63,11 @@ const ShipmentDetailsPage: React.FC = () => {
     queryFn: () => api.sellers.getAll()
   });
 
-  if (shipmentLoading) return (
-    <div className="flex flex-col items-center justify-center min-h-[400px]">
-        <Loader2 className="w-8 h-8 animate-spin text-primary mb-4" />
-        <p className="text-muted-foreground">جاري تحميل تفاصيل الشحنة...</p>
-    </div>
-  );
-
-  if (!shipment) return <div className="p-8 text-center text-muted-foreground">الشحنة غير موجودة</div>;
-
-  const courierName = shipment.courierId ? couriers.find(c => c.id === shipment.courierId)?.name || '—' : '—';
-  const seller = shipment.sellerId ? sellers.find(s => s.id === shipment.sellerId) : null;
+  // الحسابات والهوك بيتنادوا قبل أي return، لأن الهوكس لازم تتنداه في كل render
+  const courierName = shipment?.courierId ? couriers.find(c => c.id === shipment.courierId)?.name || '—' : '—';
+  const seller = shipment?.sellerId ? sellers.find(s => s.id === shipment.sellerId) : null;
   const senderName = seller?.storeName || 'شركة ELMona Shipping - المركز الرئيسي';
   const senderPhone = seller?.phone || '+201012345678';
-
 
   const { isUpdating, updateStatus, assignCourier } = useShipmentActions({
     shipment,
@@ -85,6 +76,15 @@ const ShipmentDetailsPage: React.FC = () => {
     actorId: user?.id,
     statusUpdatedMessage: t.statusUpdated,
   });
+
+  if (shipmentLoading) return (
+    <div className="flex flex-col items-center justify-center min-h-[400px]">
+        <Loader2 className="w-8 h-8 animate-spin text-primary mb-4" />
+        <p className="text-muted-foreground">جاري تحميل تفاصيل الشحنة...</p>
+    </div>
+  );
+
+  if (!shipment) return <div className="p-8 text-center text-muted-foreground">الشحنة غير موجودة</div>;
 
   const handleUpdateStatus = () =>
     updateStatus(newStatus, note, () => { setNewStatus(''); setNote(''); });

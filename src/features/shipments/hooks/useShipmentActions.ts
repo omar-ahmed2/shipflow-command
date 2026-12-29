@@ -25,11 +25,13 @@ export const useShipmentActions = ({ shipment, seller, couriers, actorId, status
   const [isUpdating, setIsUpdating] = useState(false);
 
   const refresh = () => {
+    if (!shipment) return;
     queryClient.invalidateQueries({ queryKey: ['shipment', shipment.id] });
     queryClient.invalidateQueries({ queryKey: ['shipment-events', shipment.id] });
   };
 
   const updateStatus = async (newStatus: string, note: string, onDone?: () => void) => {
+    if (!shipment) return;
     const trimmedNote = note.trim();
     if (!newStatus && !trimmedNote) return;
     setIsUpdating(true);
@@ -80,6 +82,7 @@ export const useShipmentActions = ({ shipment, seller, couriers, actorId, status
   };
 
   const assignCourier = async (courierId: string) => {
+    if (!shipment) return;
     setIsUpdating(true);
     try {
       await api.shipments.update(shipment.id, {
