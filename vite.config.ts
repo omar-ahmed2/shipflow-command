@@ -24,7 +24,11 @@ export default defineConfig(({ mode }) => ({
         cleanupOutdatedCaches: true,
         skipWaiting: true,
         clientsClaim: true,
-        navigateFallback: '/index.html',
+        // مش بنخزّن index.html نفسه: لو اتخزن، التاب بيفضل يفتح نسخة قديمة
+        // بعد كل نشر لحد ما الـ service worker يقرر يتحدّث لوحده.
+        // كده كل فتحة صفحة بتيجي من الشبكة الأول (NetworkFirst تحت).
+        globPatterns: ['**/*.{js,css,png,svg,ico,jpeg,jpg,webp,woff,woff2}'],
+        navigateFallback: null,
         runtimeCaching: [
           {
             urlPattern: ({ request }: { request: Request }) => request.mode === 'navigate',
