@@ -1,5 +1,5 @@
 import React from 'react';
-import { Printer, X, CheckCircle } from 'lucide-react';
+import { Printer, X, CheckCircle, Package } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { formatCurrency } from '@/utils/formatters';
