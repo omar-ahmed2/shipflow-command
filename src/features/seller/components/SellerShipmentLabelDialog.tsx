@@ -7,12 +7,13 @@ import type { Shipment } from '@/domain/types';
 
 interface SellerShipmentLabelDialogProps {
   shipment: Shipment;
+  sellerProfile: { store_name?: string; phone?: string } | null;
   onClose: () => void;
   onPrint: () => void;
 }
 
 /** معاينة بوليصة الشحن للمتجر قبل الطباعة */
-const SellerShipmentLabelDialog: React.FC<SellerShipmentLabelDialogProps> = ({ shipment: printShipment, onClose, onPrint }) => (
+const SellerShipmentLabelDialog: React.FC<SellerShipmentLabelDialogProps> = ({ shipment: printShipment, sellerProfile, onClose, onPrint }) => (
       <Dialog open={!!printShipment} onOpenChange={(open) => !open && onClose()}>
         <DialogContent className="max-w-[420px] p-0 overflow-hidden rounded-[32px] border-none shadow-2xl">
           <div className="flex items-center justify-between p-5 bg-muted/50 border-b">

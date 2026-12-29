@@ -329,6 +329,7 @@ const SellerShipmentsPage = () => {
       {printShipment && (
         <SellerShipmentLabelDialog
           shipment={printShipment}
+          sellerProfile={sellerProfile}
           onClose={() => setPrintShipment(null)}
           onPrint={handlePrint}
         />
