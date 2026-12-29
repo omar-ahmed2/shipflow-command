@@ -1,6 +1,7 @@
 import React from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTheme } from '@/context/ThemeContext';
+import ProfileStatCards from '@/features/profiles/components/ProfileStatCards';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
 import { formatCurrency, formatDateTime } from '@/utils/formatters';
@@ -197,26 +198,12 @@ const SellerProfilePage: React.FC = () => {
 
                 {/* Statistics Cards */}
                 <div className="lg:col-span-2 space-y-6">
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                        {[
+                        <ProfileStatCards items={[
                             { label: t.total, value: stats.total, icon: Package, color: 'blue' },
                             { label: t.delivered, value: stats.delivered, icon: CheckCircle, color: 'emerald' },
                             { label: t.pending, value: stats.pending, icon: Clock, color: 'amber' },
-                            { label: t.returned, value: stats.returned, icon: Package, color: 'rose' },
-                        ].map((stat, i) => (
-                            <motion.div 
-                                key={i}
-                                variants={cardVariants}
-                                className="bg-card p-4 rounded-2xl border flex flex-col items-center text-center"
-                            >
-                                <div className={`p-2 rounded-xl bg-${stat.color}-500/10 text-${stat.color}-500 mb-2`}>
-                                    <stat.icon className="w-5 h-5" />
-                                </div>
-                                <p className="text-2xl font-bold font-mono-nums">{stat.value}</p>
-                                <p className="text-xs text-muted-foreground uppercase font-bold">{stat.label}</p>
-                            </motion.div>
-                        ))}
-                    </div>
+                            { label: t.returned, value: stats.returned, icon: Package, color: 'rose' }
+                        ]} />
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <Card className={`border-none shadow-sm ${netDue >= 0 ? 'bg-emerald-500/5' : 'bg-destructive/5'}`}>
