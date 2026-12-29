@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import AddCourierDialog from '@/features/couriers/components/AddCourierDialog';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
 import { formatCurrency } from '@/utils/formatters';
@@ -224,57 +224,17 @@ const CouriersPage: React.FC = () => {
         </div>
       )}
 
-      {/* Add Courier Modal */}
-      <Dialog open={modalOpen} onOpenChange={setModalOpen}>
-        <DialogContent className="max-w-md">
-          <DialogHeader><DialogTitle>{t.addCourier}</DialogTitle></DialogHeader>
-          <div className="space-y-3">
-            <div><Label>{t.courierName} *</Label><Input value={form.name} onChange={e => updateForm('name', e.target.value)} disabled={isCreating} className="rounded-xl mt-1" /></div>
-            <div><Label>{t.phone} *</Label><Input value={form.phone} onChange={e => updateForm('phone', e.target.value)} disabled={isCreating} className="rounded-xl mt-1" /></div>
-            <div><Label>{t.zone} *</Label><Input value={form.zone} onChange={e => updateForm('zone', e.target.value)} disabled={isCreating} className="rounded-xl mt-1" /></div>
-            <div>
-              <Label>{t.vehicleType}</Label>
-              <Select value={form.vehicleType} onValueChange={v => updateForm('vehicleType', v)} disabled={isCreating}>
-                <SelectTrigger className="rounded-xl mt-1"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="motorcycle">{t.motorcycle}</SelectItem>
-                  <SelectItem value="car">{t.car}</SelectItem>
-                  <SelectItem value="van">{t.van}</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <hr />
-            <p className="text-xs text-muted-foreground">{t.loginDesc}</p>
-            <div><Label>{t.email} *</Label><Input type="email" value={form.email} onChange={e => updateForm('email', e.target.value)} disabled={isCreating} className="rounded-xl mt-1" /></div>
-            <div>
-              <Label>{t.password} *</Label>
-              <div className="relative mt-1">
-                <Input 
-                  type={showPassword ? "text" : "password"} 
-                  value={form.password} 
-                  onChange={e => updateForm('password', e.target.value)} 
-                  disabled={isCreating} 
-                  className="rounded-xl pe-10" 
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute end-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
-              </div>
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="ghost" onClick={() => setModalOpen(false)} disabled={isCreating}>{t.cancel}</Button>
-            <Button onClick={handleCreate} disabled={isCreating} className="rounded-xl">
-              {isCreating ? <Loader2 className="w-4 h-4 animate-spin me-2" /> : <Plus className="w-4 h-4 me-2" />}
-              {t.addCourier}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <AddCourierDialog
+        open={modalOpen}
+        onOpenChange={setModalOpen}
+        form={form}
+        onChange={updateForm}
+        onCreate={handleCreate}
+        isCreating={isCreating}
+        showPassword={showPassword}
+        onTogglePassword={() => setShowPassword(!showPassword)}
+        t={t}
+      />
     </div>
   );
 };
