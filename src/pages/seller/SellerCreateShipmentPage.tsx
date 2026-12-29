@@ -4,9 +4,11 @@ import { useAuth } from '@/context/AuthContext';
 import { api } from '@/lib/api';
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Save, X, Package, Phone, MapPin, BadgeDollarSign, MessageSquare, Loader2, ArrowRight } from 'lucide-react';
+import { Save, Package, Loader2, ArrowRight } from 'lucide-react';
 import { toast } from 'sonner';
 import { useQueryClient } from '@tanstack/react-query';
+import SellerShipmentCustomerFields from '@/features/seller/components/SellerShipmentCustomerFields';
+import SellerShipmentMoneyFields from '@/features/seller/components/SellerShipmentMoneyFields';
 
 const SellerCreateShipmentPage = () => {
   const { user, sellerProfile } = useAuth();
@@ -113,128 +115,9 @@ const SellerCreateShipmentPage = () => {
             </CardTitle>
           </CardHeader>
           <CardContent className="p-8 space-y-8">
-            {/* Customer Info Section */}
-            <div className="space-y-4">
-               <h3 className="text-xs font-black uppercase tracking-wider text-muted-foreground flex items-center gap-2 justify-end flex-row-reverse">
-                  <Phone className="w-3 h-3" />
-                  بيانات التواصل
-               </h3>
-               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-2 text-right">
-                    <label className="text-sm font-bold opacity-80">اسم العميل <span className="text-destructive">*</span></label>
-                    <input 
-                    type="text" name="customerName" 
-                    value={formData.customerName} onChange={handleChange}
-                    placeholder="الاسم الكامل للعميل"
-                    className="w-full p-4 bg-muted/20 border-none rounded-2xl focus:ring-2 focus:ring-primary/40 transition-all font-bold"
-                    required
-                    />
-                </div>
-                <div className="space-y-2 text-right">
-                    <label className="text-sm font-bold opacity-80">رقم الهاتف <span className="text-destructive">*</span></label>
-                    <input 
-                    type="tel" name="customerPhone" 
-                    value={formData.customerPhone} onChange={handleChange}
-                    className="w-full p-4 bg-muted/20 border-none rounded-2xl focus:ring-2 focus:ring-primary/40 transition-all font-mono font-bold"
-                    placeholder="01xxxxxxxxx"
-                    dir="ltr"
-                    required
-                    />
-                </div>
-              </div>
-            </div>
+            <SellerShipmentCustomerFields formData={formData} onChange={handleChange} />
 
-            {/* Address Section */}
-            <div className="space-y-4">
-               <h3 className="text-xs font-black uppercase tracking-wider text-muted-foreground flex items-center gap-2 justify-end flex-row-reverse">
-                  <MapPin className="w-3 h-3" />
-                  تفاصيل العنوان
-               </h3>
-               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-2 text-right">
-                    <label className="text-sm font-bold opacity-80">المحافظة <span className="text-destructive">*</span></label>
-                    <input 
-                    type="text" name="governorate" 
-                    value={formData.governorate} onChange={handleChange}
-                    className="w-full p-4 bg-muted/20 border-none rounded-2xl focus:ring-2 focus:ring-primary/40 transition-all font-bold"
-                    required
-                    />
-                </div>
-                <div className="space-y-2 text-right">
-                    <label className="text-sm font-bold opacity-80">المدينة / المنطقة <span className="text-destructive">*</span></label>
-                    <input 
-                    type="text" name="city" 
-                    value={formData.city} onChange={handleChange}
-                    className="w-full p-4 bg-muted/20 border-none rounded-2xl focus:ring-2 focus:ring-primary/40 transition-all font-bold"
-                    required
-                    />
-                </div>
-              </div>
-              <div className="space-y-2 text-right">
-                <label className="text-sm font-bold opacity-80">العنوان التفصيلي <span className="text-destructive">*</span></label>
-                <input 
-                  type="text" name="address" 
-                  value={formData.address} onChange={handleChange}
-                  className="w-full p-4 bg-muted/20 border-none rounded-2xl focus:ring-2 focus:ring-primary/40 transition-all font-bold"
-                  placeholder="رقم العمارة، الشقة، أو علامة مميزة..."
-                  required
-                />
-              </div>
-            </div>
-
-            {/* Financial Section */}
-            <div className="space-y-4">
-               <h3 className="text-xs font-black uppercase tracking-wider text-muted-foreground flex items-center gap-2 justify-end flex-row-reverse">
-                  <BadgeDollarSign className="w-3 h-3" />
-                  المبالغ المالية
-               </h3>
-               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-2 text-right">
-                    <label className="text-sm font-bold opacity-80">قيمة الأوردر (للتاجر) <span className="text-destructive">*</span></label>
-                    <div className="relative">
-                    <input 
-                        type="number" name="price" 
-                        value={formData.price} onChange={handleChange}
-                        className="w-full p-4 pr-14 bg-muted/20 border-none rounded-2xl focus:ring-2 focus:ring-primary/40 transition-all font-mono-nums font-black"
-                        dir="ltr"
-                        required
-                    />
-                    <span className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground text-xs font-bold">ج.م</span>
-                    </div>
-                </div>
-
-                <div className="space-y-2 text-right">
-                    <label className="text-sm font-bold opacity-80">توصيل المندوب (عمولتنا) <span className="text-destructive">*</span></label>
-                    <div className="relative">
-                    <input 
-                        type="number" name="shippingFee" 
-                        value={formData.shippingFee} onChange={handleChange}
-                        className="w-full p-4 pr-14 bg-muted/20 border-none rounded-2xl focus:ring-2 focus:ring-primary/40 transition-all font-mono-nums font-black"
-                        dir="ltr"
-                        required
-                    />
-                    <span className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground text-xs font-bold">ج.م</span>
-                    </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Notes Section */}
-            <div className="space-y-4">
-               <h3 className="text-xs font-black uppercase tracking-wider text-muted-foreground flex items-center gap-2 justify-end flex-row-reverse">
-                  <MessageSquare className="w-3 h-3" />
-                  ملاحظات
-               </h3>
-              <div className="space-y-2 text-right">
-                <label className="text-sm font-bold opacity-80">ملاحظات تسليم الشحنة</label>
-                <textarea 
-                  name="notes" 
-                  value={formData.notes} onChange={handleChange}
-                  className="w-full p-4 bg-muted/20 border-none rounded-2xl focus:ring-2 focus:ring-primary/40 transition-all min-h-[120px] font-medium resize-none"
-                  placeholder="مثال: يرجى تسليم الشحنة بعد الساعة 4 عصراً..."
-                ></textarea>
-              </div>
-            </div>
+            <SellerShipmentMoneyFields formData={formData} onChange={handleChange} />
           </CardContent>
           <CardFooter className="bg-muted/30 p-8 border-t flex justify-end">
             <Button type="submit" disabled={loading} className="w-full sm:w-auto h-14 px-10 rounded-2xl text-lg font-black shadow-xl shadow-primary/20 gap-3 group">
