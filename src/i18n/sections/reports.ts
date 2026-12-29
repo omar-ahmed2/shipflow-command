@@ -1,0 +1,21 @@
+/** نصوص: Reports */
+export const reports = {
+  exportCSV: "تصدير CSV",
+  exportPDF: "تصدير PDF",
+  daily: "يومي",
+  weekly: "أسبوعي",
+  monthly: "شهري",
+  shipmentVolume: "حجم الشحنات",
+  revenue: "الإيرادات",
+  deliveryVsReturn: "التسليم vs الارتداد",
+  courierComparison: "مقارنة المندوبين",
+  performance: "الأداء",
+  avgTime: "متوسط الوقت",
+  topGovernorates: "المحافظات الأكثر طلباً",
+  fastestCouriers: "أفضل المناديب أداءً",
+  weeklyGrowth: "نمو الشحنات الأسبوعي",
+  financeStatus: "الحالة المالية",
+  deliveredToMerchant: "تم التسليم للتاجر",
+  withCourier: "فلوس مع المندوب",
+  returnedWaitingFee: "مرتجع ولسه رسوم شحنه عليه",
+};

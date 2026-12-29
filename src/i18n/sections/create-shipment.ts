@@ -1,0 +1,22 @@
+/** نصوص: Create Shipment */
+export const create_shipment = {
+  createShipment: "إنشاء شحنة",
+  customerInfo: "بيانات العميل",
+  shipmentInfo: "تفاصيل الشحنة",
+  customerName: "اسم العميل",
+  customerPhone: "رقم الهاتف",
+  address: "العنوان التفصيلي",
+  governorate: "المحافظة",
+  paymentType: "نوع الدفع",
+  cod: "الدفع عند الاستلام",
+  paid: "مدفوع",
+  assignCourier: "تعيين مندوب",
+  noAssignment: "بدون تعيين",
+  notes: "ملاحظات",
+  createButton: "إنشاء الشحنة",
+  creating: "جاري الإنشاء...",
+  shipmentCreated: "تم إنشاء الشحنة بنجاح",
+  seller: "المتجر",
+  selectSeller: "اختر المتجر",
+  noSeller: "بدون متجر",
+};

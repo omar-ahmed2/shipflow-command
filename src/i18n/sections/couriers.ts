@@ -1,0 +1,23 @@
+/** نصوص: Couriers */
+export const couriers = {
+  addCourier: "إضافة مندوب",
+  courierName: "اسم المندوب",
+  zone: "المنطقة",
+  vehicleType: "نوع المركبة",
+  motorcycle: "دراجة",
+  car: "سيارة",
+  van: "فان",
+  active: "نشط",
+  offline: "غير متاح",
+  on_delivery: "في التوصيل",
+  inactive: "معطل",
+  successRate: "معدل النجاح",
+  viewShipments: "عرض شحناته",
+  courierCreated: "تم إنشاء حساب المندوب بنجاح",
+  sellerCreated: "تم إنشاء حساب التاجر بنجاح",
+  addSeller: "إضافة متجر",
+  sellerName: "اسم المتجر",
+  assignedShipments: "مُعيَّن",
+  deliveredShipments: "مُسلَّم",
+  returnedShipments: "مرتجع",
+};
