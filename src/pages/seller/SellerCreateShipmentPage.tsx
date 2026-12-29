@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { api } from '@/lib/api';
-import { generateTrackingId, generateVerificationCode } from '@/db/helpers';
+import { generateTrackingId, generateVerificationCode } from '@/lib/ids';
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Save, X, Package, Phone, MapPin, BadgeDollarSign, MessageSquare, Loader2, ArrowRight } from 'lucide-react';

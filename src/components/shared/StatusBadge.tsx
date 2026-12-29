@@ -1,5 +1,5 @@
 import { useTheme } from '@/context/ThemeContext';
-import type { ShipmentStatus } from '@/db/schema';
+import type { ShipmentStatus } from '@/domain/types';
 import { Clock, UserCheck, Truck, CheckCircle, RotateCcw, XCircle } from 'lucide-react';
 import { motion } from 'framer-motion';
 

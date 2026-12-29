@@ -1,6 +1,6 @@
 import { useTheme } from '@/context/ThemeContext';
 import { CircleDollarSign, Wallet, RotateCcw } from 'lucide-react';
-import type { Shipment } from '@/db/schema';
+import type { Shipment } from '@/domain/types';
 
 export const FinanceBadge = ({ shipment }: { shipment: any }) => {
   const { t } = useTheme();

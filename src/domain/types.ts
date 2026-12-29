@@ -1,3 +1,9 @@
+/**
+ * أنواع الدومين — الشكل اللي التطبيق بيشتغل بيه.
+ * جاية من قاعدة البيانات (snake_case) وبتتحوّل في src/lib/api.ts.
+ * ممنوع أي حاجة هنا تعرف React أو Supabase: أنواع بس.
+ */
+
 export type ShipmentStatus =
   | "pending"
   | "assigned"
@@ -6,12 +12,13 @@ export type ShipmentStatus =
   | "returned"
   | "cancelled";
 
+export type UserRole = "admin" | "courier" | "seller";
+
 export interface User {
   id: string;
   name: string;
   email: string;
-  passwordHash: string;
-  role: "admin" | "courier" | "seller";
+  role: UserRole;
   phone?: string;
   status: "active" | "inactive";
   createdAt: string;
@@ -53,7 +60,7 @@ export interface Shipment {
   codCollected: boolean;
   courierCollected?: boolean;
   shippingFee: number;
-  sellerSettled?: boolean; // true if the admin has paid the seller
+  sellerSettled?: boolean;
   status: ShipmentStatus;
   courierId: string | null;
   sellerId: string | null;
@@ -69,22 +76,10 @@ export interface ShipmentEvent {
   id: string;
   shipmentId: string;
   status: ShipmentStatus;
-  note?: string;
+  notes?: string;
   actor: string;
-  actorRole: "admin" | "courier" | "seller";
+  actorRole: UserRole;
   timestamp: string;
-}
-
-export interface Notification {
-  id: string;
-  targetRole: "admin" | "courier" | "seller";
-  targetUserId?: string;
-  type: "info" | "success" | "warning" | "error";
-  title: string;
-  message: string;
-  read: boolean;
-  link?: string;
-  createdAt: string;
 }
 
 export interface Settlement {

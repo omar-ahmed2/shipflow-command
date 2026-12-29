@@ -3,8 +3,8 @@ import { useTheme } from '@/context/ThemeContext';
 import { useAuth } from '@/context/AuthContext';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
-import { now } from '@/db/helpers';
-import type { Shipment } from '@/db/schema';
+import { now } from '@/lib/dates';
+import type { Shipment } from '@/domain/types';
 import { formatCurrency } from '@/utils/formatters';
 import { 
   Wallet, 
