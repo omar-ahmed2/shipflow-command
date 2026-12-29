@@ -36,7 +36,7 @@ export const shipments = {
   getByCourierId: async (courierId: string, options?: { useCache?: boolean }) => {
     const fn = async () => {
       const { data, error } = await supabase.from('shipments')
-        .select('*')
+        .select('id, tracking_id, customer_name, customer_phone, address, city, governorate, price, shipping_fee, payment_type, status, courier_id, seller_id, created_by, cod_collected, courier_collected, seller_settled, notes, created_at, updated_at, delivered_at')
         .eq('courier_id', courierId)
         .order('created_at', { ascending: false })
         .limit(500);
@@ -88,6 +88,18 @@ export const shipments = {
     const { data, error } = await supabase.from('shipments').insert(dbShipment).select().single();
     if (error) throw error;
     return mapShipment(data);
+  },
+  // التسليم بيتحقق منه على السيرفر: الدالة بتقارن الكود وتحوّل الحالة
+  // وتكتب الحدث في معاملة واحدة. الشاشة مش بتقرر حاجة.
+  deliver: async (shipmentId: string, code: string, note?: string) => {
+    const { data, error } = await (supabase as any).rpc('deliver_shipment', {
+      p_shipment_id: shipmentId,
+      p_code: code,
+      p_note: note ?? null,
+    });
+    if (error) throw error;
+    if (data && data.success === false) throw new Error(data.error || 'تعذر تسجيل التسليم');
+    return data as any;
   },
   addEvent: async (event: any) => {
     const { error } = await supabase.from('shipment_events').insert({

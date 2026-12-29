@@ -113,22 +113,29 @@ const CourierShipmentDetailPage: React.FC = () => {
     }
   };
 
-  const handleVerify = () => {
-    if (verifyCode.toUpperCase() === (shipment.verificationCode || '').toUpperCase()) {
-      setVerified(true);
-      setVerifyError('');
-    } else {
-      setVerifyError(t.wrongCode);
+  // الكود بيتقارن على السيرفر: الشاشة بتبعت الكود بس، والدالة هي اللي
+  // بتتأكد وبتغيّر الحالة وتكتب الحدث.
+  const handleVerify = async () => {
+    setIsUpdating(true);
+    setVerifyError('');
+    try {
+      await api.shipments.deliver(shipment.id, verifyCode.trim(), note.trim() || undefined);
+      toast.success('تم تسجيل التسليم');
+      setDeliveryConfirmOpen(false);
+      setVerifyCode('');
+      setNote('');
+      queryClient.invalidateQueries({ queryKey: ['shipment', id] });
+      queryClient.invalidateQueries({ queryKey: ['shipment_events', id] });
+      queryClient.invalidateQueries({ queryKey: ['courier_shipments', courierProfile?.id] });
+    } catch (err: any) {
+      setVerifyError(err?.message || t.wrongCode);
+    } finally {
+      setIsUpdating(false);
     }
   };
 
   const openDeliveryFlow = () => {
-    if (shipment.verificationCode) {
-      setDeliveryConfirmOpen(true);
-    } else {
-      setNewStatus('delivered');
-      setUpdateOpen(true);
-    }
+    setDeliveryConfirmOpen(true);
   };
 
   return (
@@ -143,18 +150,6 @@ const CourierShipmentDetailPage: React.FC = () => {
         <div className="flex items-center justify-between px-4 py-3 bg-muted/30 border-b flex-row-reverse">
           <div className="flex flex-col text-right">
             <span className="font-mono-nums font-bold text-sm tracking-tight">{shipment.trackingId}</span>
-            {shipment.verificationCode && (
-              <span 
-                className="font-mono-nums text-xs text-muted-foreground mt-0.5 flex items-center gap-1 cursor-pointer justify-end hover:text-primary transition-colors"
-                onClick={() => {
-                  navigator.clipboard.writeText(shipment.verificationCode || '');
-                  toast.success(t.copied || 'تم النسخ');
-                }}
-                title={t.copied || 'نسخ'}
-              >
-                {shipment.verificationCode} <Shield className="w-2.5 h-2.5" />
-              </span>
-            )}
           </div>
           <StatusBadge status={shipment.status} size="md" />
         </div>
@@ -257,7 +252,7 @@ const CourierShipmentDetailPage: React.FC = () => {
               <Textarea value={note} onChange={e => setNote(e.target.value)} placeholder={t.addNote} className="rounded-2xl min-h-[100px] text-right" />
               <motion.button whileTap={{ scale: 0.97 }} 
                 onClick={() => {
-                  if (newStatus === 'delivered' && shipment.verificationCode) {
+                  if (newStatus === 'delivered') {
                     setUpdateOpen(false);
                     setDeliveryConfirmOpen(true);
                   } else {

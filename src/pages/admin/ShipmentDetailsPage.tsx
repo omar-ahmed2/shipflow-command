@@ -281,13 +281,7 @@ const ShipmentDetailsPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Verification Code Box */}
-          {shipment.verificationCode && (
-            <div className="mt-2 text-center border-t border-b border-dashed border-black py-3">
-               <p className="text-xs font-bold uppercase mb-1">الرمز السري للتسليم (PIN)</p>
-               <p className="text-4xl font-mono tracking-[0.25em] font-black">{shipment.verificationCode}</p>
-            </div>
-          )}
+          {/* no PIN on the printed label: the courier must not see it */}
 
           <div className="mt-auto pt-6 text-center">
             <p className="text-xs font-bold">يرجى التأكد من استلام الشحنة بحالتها السليمة.</p>

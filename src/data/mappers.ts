@@ -26,7 +26,7 @@ export const mapShipment = (s: Tables<'shipments'>) => ({
   courierId: s.courier_id,
   sellerId: s.seller_id,
   createdBy: s.created_by,
-  verificationCode: s.verification_code,
+  verificationCode: (s as any).verification_code ?? '',
   notes: s.notes,
   createdAt: s.created_at,
   updatedAt: s.updated_at,
