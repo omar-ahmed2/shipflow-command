@@ -28,6 +28,7 @@ import { SettleCourierDialog } from '@/components/admin/SettleCourierDialog';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { money } from '@/lib/money';
 import { buildCourierRows, buildSellerRows } from '@/domain/settlements/calculations';
+import CourierSettlementCards from '@/features/settlements/components/CourierSettlementCards';
 
 const SettlementsPage: React.FC = () => {
     const { t } = useTheme();
@@ -125,57 +126,7 @@ const SettlementsPage: React.FC = () => {
                 </TabsList>
 
                 <TabsContent value="couriers" className="animate-in fade-in slide-in-from-bottom-2">
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                        {courierData.map(c => (
-                            <motion.div key={c.id} variants={cardVariants} initial="initial" animate="animate">
-                                <Card className="overflow-hidden border-none shadow-sm hover:shadow-md transition-shadow group">
-                                    <div className="h-2 bg-primary/20 group-hover:bg-primary/40 transition-colors" />
-                                    <CardHeader className="pb-3">
-                                        <div className="flex justify-between items-start">
-                                            <div onClick={() => navigate(`/couriers/${c.id}`)} className="cursor-pointer hover:underline text-start">
-                                                <CardTitle className="text-lg">{c.name}</CardTitle>
-                                                <p className="text-xs text-muted-foreground">{c.phone} • {c.zone}</p>
-                                            </div>
-                                            <div className="p-2 bg-primary/10 rounded-full flex-shrink-0">
-                                                <Truck className="w-5 h-5 text-primary" />
-                                            </div>
-                                        </div>
-                                    </CardHeader>
-                                    <CardContent className="space-y-4">
-                                        <div className="flex justify-between items-center p-3 bg-orange-500/5 rounded-xl border border-orange-500/10">
-                                            <div className="flex items-center gap-2">
-                                                <Wallet className="w-4 h-4 text-orange-600" />
-                                                <span className="text-xs font-bold text-orange-600 uppercase">{money.custodyOutstanding.label}</span>
-                                            </div>
-                                            <span className="text-xl font-black font-mono-nums text-orange-600">
-                                                {formatCurrency(c.pendingAmount)}
-                                            </span>
-                                        </div>
-                                        
-                                        <div className="grid grid-cols-2 gap-3">
-                                            <div className="text-center p-2 rounded-lg bg-muted/30">
-                                                <p className="text-xs text-muted-foreground mb-1">كاش شحنات لسه في الطريق معاه</p>
-                                                <p className="font-bold font-mono-nums text-sm">{formatCurrency(c.transitAmount)}</p>
-                                            </div>
-                                            <div className="text-center p-2 rounded-lg bg-muted/30">
-                                                <p className="text-xs text-muted-foreground mb-1">المجموع معاه (الاتنين اللي فوق)</p>
-                                                <p className="font-bold font-mono-nums text-sm">{formatCurrency(c.totalCustody)}</p>
-                                            </div>
-                                        </div>
-
-                                        <Button 
-                                            onClick={() => handleCourierSettle(c)}
-                                            disabled={c.pendingAmount === 0 || isSettling === c.id}
-                                            className="w-full rounded-xl gap-2 font-bold"
-                                        >
-                                            {isSettling === c.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle className="w-4 h-4" />}
-                                            {t.confirmCollection}
-                                        </Button>
-                                    </CardContent>
-                                </Card>
-                            </motion.div>
-                        ))}
-                    </div>
+                    <CourierSettlementCards rows={courierData} isSettling={isSettling} onSettle={handleCourierSettle} />
                 </TabsContent>
 
                 <TabsContent value="sellers" className="animate-in fade-in slide-in-from-bottom-2">
